@@ -7,20 +7,20 @@
 > `ROADMAP.md`. Este archivo solo dice **en qué estamos** y **qué sigue**. El prompt para arrancar cada fase está
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
-**Última actualización:** 2026-12-25
+**Última actualización:** 2026-12-26
 **Fase actual:** FASE 0 — Fundaciones (`docs/progress/phase-0-foundations.md`)
-**Tarea actual:** `T-0.2` — Config compartida de TS y ESLint
+**Tarea actual:** `T-0.3` — Docker Compose de desarrollo
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
 
 ## 1. Siguiente acción concreta
 
-Ejecutar `T-0.2` (ver `ROADMAP.md`): `packages/config-ts/**`, `packages/config-eslint/**`, `.prettierrc`,
-`eslint.config.js`. `tsconfig.base.json` con `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`;
-flat config de ESLint 9 con reglas de import y de límites entre capas.
+Ejecutar `T-0.3` (ver `ROADMAP.md`): `docker-compose.yml`, `.env.example`, `docker/postgres/init.sql`.
+Servicios `postgres:16.4-alpine`, `redis:7.4-alpine`, `minio`, `mailpit` con healthchecks y volúmenes nombrados.
 
-**Aceptación:** `pnpm lint` y `pnpm typecheck` pasan en verde sobre el repo vacío.
+**Aceptación:** `docker compose up -d` deja los 4 servicios `healthy`; `psql` conecta; MinIO responde en `:9001`;
+Mailpit en `:8025`.
 
 ---
 
@@ -29,7 +29,7 @@ flat config de ESLint 9 con reglas de import y de límites entre capas.
 | ID | Tarea | Rol | Estado | PR / Commit |
 |---|---|---|---|---|
 | T-0.1 | Esqueleto del monorepo | DEVOPS | DONE | `chore: bootstrap monorepo` |
-| T-0.2 | Config compartida TS/ESLint | DEVOPS | TODO | — |
+| T-0.2 | Config compartida TS/ESLint | DEVOPS | DONE | `chore(config): add shared tsconfig and eslint flat config` |
 | T-0.3 | Docker Compose de desarrollo | DEVOPS | TODO | — |
 | T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS | TODO | — |
 | T-0.5 | Hooks de Git y CI | DEVOPS | TODO | — |
@@ -133,3 +133,17 @@ Copiar al final de cada sesión, antes del commit:
 - Decisiones: ninguna nueva (ver §3)
 - Hallazgos: H-1 (cerrado), H-2 (ver §4)
 - Siguiente tarea: T-0.2
+
+### T-0.2 — Config compartida de TS y ESLint · DONE · 2026-12-26
+- Archivos: `packages/config-ts/{package.json,tsconfig.base.json}`,
+  `packages/config-eslint/{package.json,index.js}`, `.prettierrc`, `eslint.config.js`, `package.json`
+  (añade `@gymcore/config-eslint` y `eslint` como devDependencies), `pnpm-lock.yaml`
+- Cambios: `tsconfig.base.json` con `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`;
+  flat config de ESLint 9 (`@gymcore/config-eslint`) con `import/order`, `import/no-cycle` y
+  `boundaries/element-types` que aíslan `apps/api` ⇄ `apps/web` (ambos solo pueden importar
+  `packages/contracts`); root `eslint.config.js` consume la config compartida.
+- Verificación: `pnpm lint` → OK (2/2) | `pnpm typecheck` → OK (2/2) | `npx eslint` sobre los propios
+  archivos de config → limpio tras `--fix` de orden de imports
+- Decisiones: ninguna nueva (ver §3)
+- Hallazgos: ninguno
+- Siguiente tarea: T-0.3

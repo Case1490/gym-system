@@ -16,7 +16,9 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
-    "turbo": "^2.3.0",
-    "prettier": "^3.4.0"
+    "@gymcore/config-eslint": "workspace:*",
+    "eslint": "^9.39.5",
+    "prettier": "^3.4.0",
+    "turbo": "^2.3.0"
   }
 }
