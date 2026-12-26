@@ -1,0 +1,12 @@
+{
+  "name": "@gymcore/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"@gymcore/api dev — pending T-1.1\"",
+    "build": "echo \"@gymcore/api build — pending T-1.1\"",
+    "lint": "echo \"@gymcore/api lint — pending T-1.1\"",
+    "typecheck": "echo \"@gymcore/api typecheck — pending T-1.1\"",
+    "test": "echo \"@gymcore/api test — pending T-1.1\""
+  }
+}

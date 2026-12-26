@@ -13,23 +13,27 @@
 
 ---
 
-## Prompt para iniciar esta fase (siguiente tarea: T-0.1)
+## Prompt para iniciar esta fase (siguiente tarea: T-0.2)
+
+> T-0.1 ya está `DONE` (ver `docs/progress/STATUS.md` §7). Stubs vivos a reemplazar en T-1.1/T-2.1: ver hallazgo
+> H-2 en `docs/progress/STATUS.md` §4.
 
 ```
 GymCore — ROL: DEVOPS. Sesión limpia.
 
-TAREA: T-0.1 — Esqueleto del monorepo
+TAREA: T-0.2 — Config compartida de TS y ESLint
 
-Lee solo: docs/progress/STATUS.md, la entrada T-0.1 de ROADMAP.md.
+Lee solo: docs/progress/STATUS.md, la entrada T-0.2 de ROADMAP.md.
 
-Alcance de escritura: package.json (raíz), pnpm-workspace.yaml, turbo.json, .gitignore, .editorconfig, .nvmrc, README.md, apps/*/package.json (solo manifest mínimo si aún no existen), packages/*/package.json (solo manifest mínimo si aún no existen).
+Alcance de escritura: packages/config-ts/**, packages/config-eslint/**, .prettierrc, eslint.config.js.
 
-Entregable: workspace pnpm con apps/* y packages/*, scripts raíz (dev, build, lint, typecheck, test, verify).
+Entregable: tsconfig.base.json con strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes; flat config
+de ESLint 9 con reglas de import y de límites entre capas.
 
-Verificación: pnpm install (sin errores) && pnpm -r exec node -v (lista los paquetes).
+Verificación: pnpm lint && pnpm typecheck (pasan en verde sobre el repo vacío).
 
 Cierra con:
-1. docs/progress/STATUS.md actualizado (tablero, bitácora, siguiente tarea T-0.2).
-2. Commit atómico: chore: bootstrap monorepo
+1. docs/progress/STATUS.md actualizado (tablero, bitácora, siguiente tarea T-0.3).
+2. Commit atómico: chore(config): add shared tsconfig and eslint flat config
 3. Resumen ≤10 líneas: archivos, cambios, verificación, bloqueos.
 ```

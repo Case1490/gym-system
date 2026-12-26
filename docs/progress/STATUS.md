@@ -9,19 +9,18 @@
 
 **Última actualización:** 2026-12-25
 **Fase actual:** FASE 0 — Fundaciones (`docs/progress/phase-0-foundations.md`)
-**Tarea actual:** `T-0.1` — Esqueleto del monorepo (en curso, no cerrada)
-**Rama actual:** `main`, repo inicializado, remoto `origin` → `https://github.com/Case1490/gym-system.git`, push ya hecho.
+**Tarea actual:** `T-0.2` — Config compartida de TS y ESLint
+**Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
 
 ## 1. Siguiente acción concreta
 
-Terminar el entregable real de `T-0.1` (ver `docs/progress/phase-0-foundations.md`): workspace pnpm con
-`package.json` raíz, `pnpm-workspace.yaml`, `turbo.json`, `.gitignore`, `.editorconfig`, `.nvmrc`, `README.md`,
-`apps/*` y `packages/*`, scripts raíz (`dev`, `build`, `lint`, `typecheck`, `test`, `verify`).
+Ejecutar `T-0.2` (ver `ROADMAP.md`): `packages/config-ts/**`, `packages/config-eslint/**`, `.prettierrc`,
+`eslint.config.js`. `tsconfig.base.json` con `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`;
+flat config de ESLint 9 con reglas de import y de límites entre capas.
 
-**Aceptación pendiente:** `pnpm install` sin errores; `pnpm -r exec node -v` lista paquetes; commit
-`chore: bootstrap monorepo`.
+**Aceptación:** `pnpm lint` y `pnpm typecheck` pasan en verde sobre el repo vacío.
 
 ---
 
@@ -29,7 +28,7 @@ Terminar el entregable real de `T-0.1` (ver `docs/progress/phase-0-foundations.m
 
 | ID | Tarea | Rol | Estado | PR / Commit |
 |---|---|---|---|---|
-| T-0.1 | Esqueleto del monorepo | DEVOPS | WIP | — |
+| T-0.1 | Esqueleto del monorepo | DEVOPS | DONE | `chore: bootstrap monorepo` |
 | T-0.2 | Config compartida TS/ESLint | DEVOPS | TODO | — |
 | T-0.3 | Docker Compose de desarrollo | DEVOPS | TODO | — |
 | T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS | TODO | — |
@@ -96,7 +95,8 @@ Terminar el entregable real de `T-0.1` (ver `docs/progress/phase-0-foundations.m
 
 | ID | Hallazgo | Origen | Prioridad |
 |---|---|---|---|
-| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no cumple el mensaje `chore: bootstrap monorepo` que pide el criterio de aceptación de T-0.1. No se revierte, se completa con el siguiente commit atómico. | T-0.1 | Baja |
+| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no traía el mensaje `chore: bootstrap monorepo`. Resuelto: el skeleton real se cerró en un commit aparte con ese mensaje. | T-0.1 | Cerrado |
+| H-2 | `apps/api/package.json` y `apps/web/package.json` llevan scripts stub (`echo ... pending T-X.Y`) solo para que `pnpm -r` reconozca el workspace. T-1.1 y T-2.1 deben reemplazarlos por completo, no extenderlos. | T-0.1 | Media |
 
 ---
 
@@ -124,4 +124,12 @@ Copiar al final de cada sesión, antes del commit:
 
 ## 7. Bitácora de tareas cerradas
 
-*(Vacío. Las entradas más recientes van arriba.)*
+### T-0.1 — Esqueleto del monorepo · DONE · 2026-12-25
+- Archivos: `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.gitignore`, `.editorconfig`, `.nvmrc`,
+  `README.md`, `apps/api/package.json`, `apps/web/package.json`
+- Cambios: workspace pnpm (`apps/*`, `packages/*`) con turbo para `dev/build/lint/typecheck/test/verify`;
+  stubs de package.json en `apps/api` y `apps/web` para que el workspace tenga miembros reales.
+- Verificación: `pnpm install` → OK | `pnpm -r exec node -v` lista 2 paquetes | `pnpm verify` → 6/6 tasks OK
+- Decisiones: ninguna nueva (ver §3)
+- Hallazgos: H-1 (cerrado), H-2 (ver §4)
+- Siguiente tarea: T-0.2

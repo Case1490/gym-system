@@ -1,0 +1,12 @@
+{
+  "name": "@gymcore/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"@gymcore/web dev — pending T-2.1\"",
+    "build": "echo \"@gymcore/web build — pending T-2.1\"",
+    "lint": "echo \"@gymcore/web lint — pending T-2.1\"",
+    "typecheck": "echo \"@gymcore/web typecheck — pending T-2.1\"",
+    "test": "echo \"@gymcore/web test — pending T-2.1\""
+  }
+}
