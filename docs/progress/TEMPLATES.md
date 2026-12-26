@@ -1,7 +1,12 @@
-# SESSION_PROMPTS — Prompts listos para sesiones limpias
+# TEMPLATES — Prompts reutilizables por rol
 
-Objetivo: abrir una sesión nueva por tarea, con el mínimo contexto posible, sin arrastrar tokens.
-Regla base: **una sesión = una tarea = un commit/PR**, y al terminar `/clear`.
+> Plantillas genéricas para componer el prompt de arranque de una tarea cualquiera, sin importar la fase.
+> El prompt **ya armado** para la tarea siguiente de cada fase está al final de cada
+> `docs/progress/phase-N-*.md`. Usa este archivo solo cuando necesites un prompt distinto al de la fase
+> (una corrección puntual, una revisión, un cambio de contrato) o para arrancar una tarea que no sea la
+> "siguiente" obvia.
+>
+> Regla base: **una sesión = una tarea = un commit/PR**, y al terminar `/clear`.
 
 ---
 
@@ -11,7 +16,7 @@ Regla base: **una sesión = una tarea = un commit/PR**, y al terminar `/clear`.
 Trabajamos en GymCore. Sesión limpia, una sola tarea.
 
 Lee EXACTAMENTE esto y nada más:
-1. docs/PROGRESS.md
+1. docs/progress/STATUS.md
 2. La entrada T-X.Y en ROADMAP.md
 3. Los archivos del campo "Archivos" de esa tarea
 
@@ -21,12 +26,12 @@ Reglas:
 - Respeta CLAUDE.md y AGENTS.md (no los leas completos; ya conoces las reglas si están en contexto; si no, lee solo CLAUDE.md §4, §5, §8).
 - No toques archivos fuera del alcance declarado en la tarea.
 - No añadas dependencias sin preguntarme.
-- No refactorices de paso: lo que encuentres va a PROGRESS.md §4.
+- No refactorices de paso: lo que encuentres va a docs/progress/STATUS.md §4.
 - No leas el repositorio completo ni hagas inventario de archivos.
 
 Al terminar:
 1. Ejecuta la verificación indicada en la tarea.
-2. Actualiza docs/PROGRESS.md (tablero, bitácora, siguiente tarea).
+2. Actualiza docs/progress/STATUS.md (tablero, bitácora, siguiente tarea).
 3. Dame el comando de commit atómico con mensaje en Conventional Commits.
 4. Resume en máximo 10 líneas: archivos, cambios, verificación, bloqueos.
 ```
@@ -37,8 +42,8 @@ Al terminar:
 
 ```
 GymCore. Sesión limpia. Ejecuta T-X.Y.
-Lee solo docs/PROGRESS.md + la entrada T-X.Y de ROADMAP.md + los archivos de su alcance.
-Cierra con verificación, PROGRESS.md actualizado y commit atómico. Resumen ≤10 líneas.
+Lee solo docs/progress/STATUS.md + la entrada T-X.Y de ROADMAP.md + los archivos de su alcance.
+Cierra con verificación, STATUS.md actualizado y commit atómico. Resumen ≤10 líneas.
 ```
 
 ---
@@ -46,7 +51,7 @@ Cierra con verificación, PROGRESS.md actualizado y commit atómico. Resumen ≤
 ## 3. Prompt de arranque "¿qué toca ahora?"
 
 ```
-GymCore. Lee solo docs/PROGRESS.md.
+GymCore. Lee solo docs/progress/STATUS.md.
 Dime: tarea actual, siguiente acción concreta, bloqueos abiertos y qué archivos tendría que leer para ejecutarla.
 No leas nada más y no empieces a implementar.
 ```
@@ -60,7 +65,7 @@ GymCore — ROL: BACKEND. Sesión limpia.
 
 TAREA: T-X.Y
 
-Lee solo: docs/PROGRESS.md, la entrada T-X.Y de ROADMAP.md, apps/api/prisma/schema.prisma (si la tarea toca datos) y los archivos del módulo implicado.
+Lee solo: docs/progress/STATUS.md, la entrada T-X.Y de ROADMAP.md, apps/api/prisma/schema.prisma (si la tarea toca datos) y los archivos del módulo implicado.
 
 Alcance de escritura: apps/api/**, packages/contracts/**. Nada de apps/web/**.
 
@@ -73,7 +78,7 @@ Obligatorio:
 - Tests unitarios de las reglas de domain/ + integración de los endpoints que mueven dinero o estado.
 
 Verificación: pnpm verify && pnpm --filter @gymcore/api test
-Cierra con PROGRESS.md actualizado, commit atómico y resumen ≤10 líneas.
+Cierra con docs/progress/STATUS.md actualizado, commit atómico y resumen ≤10 líneas.
 ```
 
 ---
@@ -85,7 +90,7 @@ GymCore — ROL: FRONTEND. Sesión limpia.
 
 TAREA: T-X.Y
 
-Lee solo: docs/PROGRESS.md, la entrada T-X.Y de ROADMAP.md, packages/contracts/src/<dominio>/**, apps/web/src/components/shared/** y apps/web/src/styles/globals.css.
+Lee solo: docs/progress/STATUS.md, la entrada T-X.Y de ROADMAP.md, packages/contracts/src/<dominio>/**, apps/web/src/components/shared/** y apps/web/src/styles/globals.css.
 
 Alcance de escritura: apps/web/**. Nada de apps/api/**.
 
@@ -97,10 +102,10 @@ Obligatorio:
 - Acceso a datos solo vía features/<dominio>/api.ts + hooks de TanStack Query.
 - Los 4 estados: loading (skeleton), empty (con salida), error (con reintento), sin permiso.
 - Modo claro y oscuro. Navegación completa por teclado. Contraste AA.
-- Si falta un endpoint o un campo: NO inventes el backend. Anótalo como bloqueo en PROGRESS.md y pregúntame.
+- Si falta un endpoint o un campo: NO inventes el backend. Anótalo como bloqueo en docs/progress/STATUS.md y pregúntame.
 
 Verificación: pnpm lint && pnpm typecheck && pnpm --filter @gymcore/web build
-Cierra con PROGRESS.md actualizado, commit atómico y resumen ≤10 líneas.
+Cierra con docs/progress/STATUS.md actualizado, commit atómico y resumen ≤10 líneas.
 ```
 
 ---
@@ -112,7 +117,7 @@ GymCore — ROL: QA. Sesión limpia.
 
 TAREA: verificar T-X.Y
 
-Lee solo: docs/PROGRESS.md, la entrada T-X.Y de ROADMAP.md y los archivos que modificó esa tarea (git diff --name-only).
+Lee solo: docs/progress/STATUS.md, la entrada T-X.Y de ROADMAP.md y los archivos que modificó esa tarea (git diff --name-only).
 
 Alcance de escritura: apps/api/test/**, apps/web/e2e/**, **/*.spec.ts.
 No arregles código de producción.
@@ -137,7 +142,7 @@ GymCore — ROL: DEVOPS. Sesión limpia.
 
 TAREA: T-X.Y
 
-Lee solo: docs/PROGRESS.md, la entrada T-X.Y de ROADMAP.md, docker-compose.yml y .env.example.
+Lee solo: docs/progress/STATUS.md, la entrada T-X.Y de ROADMAP.md, docker-compose.yml y .env.example.
 
 Alcance de escritura: docker/**, docker-compose*.yml, .env.example, .github/workflows/**, turbo.json, pnpm-workspace.yaml.
 
@@ -149,7 +154,7 @@ Obligatorio:
 - `docker compose up -d --build` en máquina limpia, sin pasos manuales más allá de copiar .env.
 
 Verificación: docker compose config && docker compose up -d --build && docker compose ps
-Cierra con PROGRESS.md actualizado, commit atómico y resumen ≤10 líneas.
+Cierra con docs/progress/STATUS.md actualizado, commit atómico y resumen ≤10 líneas.
 ```
 
 ---
@@ -182,7 +187,7 @@ Verifica contra CLAUDE.md:
 - Validación Zod en cada entrada.
 - Tests de las reglas nuevas.
 - Sin `any`, sin archivos > 400 líneas, sin componentes > 200 líneas.
-- PROGRESS.md actualizado.
+- docs/progress/STATUS.md actualizado.
 
 Formato: una línea por hallazgo, `archivo:línea — severidad — problema — fix`. Sin elogios.
 ```
@@ -212,8 +217,8 @@ No toques apps/web en esta sesión.
 ## 11. Reglas de higiene de sesión
 
 1. `/clear` al cerrar cada tarea. Siempre.
-2. Si la sesión se desvió a otra tarea: pararla, anotar en `PROGRESS.md` y abrir sesión nueva.
+2. Si la sesión se desvió a otra tarea: pararla, anotar en `docs/progress/STATUS.md` y abrir sesión nueva.
 3. Si pides "explora el proyecto", ya perdiste la sesión. Pide el archivo concreto.
 4. Si una tarea necesita leer más de 8 archivos, está mal descompuesta: divídela.
 5. Logs: pega solo la línea decisiva.
-6. Nunca pidas "resume todo lo hecho": eso ya está en `PROGRESS.md`.
+6. Nunca pidas "resume todo lo hecho": eso ya está en `docs/progress/STATUS.md`.

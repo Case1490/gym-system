@@ -2,7 +2,7 @@
 
 > Define quién hace qué en GymCore, con qué modelo, con qué límites y bajo qué contratos.
 > Léelo junto con `CLAUDE.md` (reglas globales) y `ROADMAP.md` (qué toca ahora).
-> Toda tarea se ejecuta en **una sesión limpia**, y termina actualizando `docs/PROGRESS.md`.
+> Toda tarea se ejecuta en **una sesión limpia**, y termina actualizando `docs/progress/STATUS.md`.
 
 ---
 
@@ -31,7 +31,7 @@ El trabajo se organiza como un equipo pequeño, no como un modelo haciendo todo:
 **Modelo:** Opus (sesión principal)
 
 **Responsabilidades**
-- Mantener `ROADMAP.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md` y los ADR.
+- Mantener `ROADMAP.md`, `docs/progress/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/context/DATA-MODEL.md` y los ADR.
 - Descomponer trabajo en tareas atómicas con entregables y criterios de aceptación verificables.
 - Definir los contratos de API y de datos **antes** de que alguien implemente.
 - Delegar con prompts autocontenidos: objetivo, archivos permitidos, criterios de aceptación, comando de verificación.
@@ -146,8 +146,8 @@ El trabajo se organiza como un equipo pequeño, no como un modelo haciendo todo:
 **Alcance de archivos:** `docs/**`, `ROADMAP.md`, `README.md`
 
 **Responsabilidades**
-- Actualizar `docs/PROGRESS.md` al cerrar cada tarea: tarea cerrada, siguiente, decisiones, hallazgos, archivos tocados.
-- Mantener `docs/DATA-MODEL.md` sincronizado con `schema.prisma`.
+- Actualizar `docs/progress/STATUS.md` al cerrar cada tarea: tarea cerrada, siguiente, decisiones, hallazgos, archivos tocados.
+- Mantener `docs/context/DATA-MODEL.md` sincronizado con `schema.prisma`.
 - Redactar los ADR que dicte el ARCHITECT.
 - Mantener el README con el arranque en 5 comandos.
 
@@ -251,7 +251,7 @@ ROL: <BACKEND|FRONTEND|QA|DEVOPS|DOCS>
 TAREA: <id del ROADMAP> — <título>
 
 CONTEXTO MÍNIMO (leer solo esto):
-- docs/PROGRESS.md
+- docs/progress/STATUS.md
 - <archivos exactos>
 
 OBJETIVO:
@@ -297,7 +297,7 @@ Hallazgo: payments.service duplica el formateo de moneda; candidato a extraer (f
 2. **Ejecutar** — el especialista trabaja en su alcance de archivos, en sesión limpia.
 3. **Verificar** — QA ejecuta el gate; ARCHITECT revisa el diff.
 4. **Corregir** — si falla, vuelve al mismo especialista con el fallo exacto (`archivo:línea`, salida del test). No se reasigna a otro rol.
-5. **Cerrar** — commit atómico, PR con el id de la tarea, `docs/PROGRESS.md` actualizado, `/clear`.
+5. **Cerrar** — commit atómico, PR con el id de la tarea, `docs/progress/STATUS.md` actualizado, `/clear`.
 
 Máximo **2 ciclos de corrección** por tarea. Al tercero, el ARCHITECT replantea la tarea: significa que estaba mal descompuesta.
 

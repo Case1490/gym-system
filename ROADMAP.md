@@ -5,7 +5,7 @@ Plan maestro por **fases** y **tareas atómicas**. Una tarea = una sesión limpi
 **Formato de cada tarea:**
 `ID` · Título · `Rol` · `Depende de` · **Archivos** (alcance de escritura cerrado) · **Entregable** · **Aceptación** (verificable)
 
-Leyenda de estado en `docs/PROGRESS.md`: `TODO` · `WIP` · `DONE` · `BLOCKED`
+Leyenda de estado en `docs/progress/STATUS.md`: `TODO` · `WIP` · `DONE` · `BLOCKED`
 
 ---
 
@@ -46,9 +46,9 @@ Leyenda de estado en `docs/PROGRESS.md`: `TODO` · `WIP` · `DONE` · `BLOCKED`
 **Aceptación:** `GET /api/v1/health` → `200 {"status":"ok"}`; Swagger carga; arranque falla si falta una variable de entorno obligatoria.
 
 ### T-1.2 · Esquema Prisma base + migración inicial · BACKEND · dep: T-1.1, T-0.3
-**Archivos:** `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/**`, `apps/api/src/infra/prisma/**`, `docs/DATA-MODEL.md`
+**Archivos:** `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/**`, `apps/api/src/infra/prisma/**`, `docs/context/DATA-MODEL.md`
 **Entregable:** modelos `User`, `Role`, `Member`, `Plan`, `Membership`, `Payment`, `Attendance`, `AuditLog` con índices y restricciones.
-**Aceptación:** `pnpm db:migrate` aplica limpio sobre base vacía; `pnpm db:generate` sin errores; `docs/DATA-MODEL.md` refleja el esquema.
+**Aceptación:** `pnpm db:migrate` aplica limpio sobre base vacía; `pnpm db:generate` sin errores; `docs/context/DATA-MODEL.md` refleja el esquema.
 
 ### T-1.3 · Capa común: errores, paginación, auditoría · BACKEND · dep: T-1.1
 **Archivos:** `apps/api/src/common/**`

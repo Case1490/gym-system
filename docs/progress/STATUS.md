@@ -1,26 +1,27 @@
-# PROGRESS — Estado vivo del proyecto
+# STATUS — Estado vivo del proyecto
 
-> **Este es el único handoff entre sesiones.** Si abres una sesión nueva, lee este archivo primero y nada más hasta saber qué toca.
-> Se actualiza en el **mismo commit/PR** que cierra una tarea. Nunca se deja desactualizado.
+> **Este es el único handoff entre sesiones.** Si abres una sesión nueva, lee este archivo primero y nada más
+> hasta saber qué toca. Se actualiza en el **mismo commit/PR** que cierra una tarea. Nunca se deja desactualizado.
+>
+> El requerimiento (qué construir) vive en `docs/context/REQUIREMENTS.md`. El plan maestro de tareas vive en
+> `ROADMAP.md`. Este archivo solo dice **en qué estamos** y **qué sigue**. El prompt para arrancar cada fase está
+> al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
-**Última actualización:** 2026-11-24
-**Fase actual:** FASE 0 — Fundaciones
-**Tarea actual:** `T-0.1` — Esqueleto del monorepo
-**Rama actual:** `main` (repositorio Git sin inicializar todavía)
+**Última actualización:** 2026-12-25
+**Fase actual:** FASE 0 — Fundaciones (`docs/progress/phase-0-foundations.md`)
+**Tarea actual:** `T-0.1` — Esqueleto del monorepo (en curso, no cerrada)
+**Rama actual:** `main`, repo inicializado, remoto `origin` → `https://github.com/Case1490/gym-system.git`, push ya hecho.
 
 ---
 
 ## 1. Siguiente acción concreta
 
-Inicializar Git y ejecutar `T-0.1` (ver `ROADMAP.md`).
+Terminar el entregable real de `T-0.1` (ver `docs/progress/phase-0-foundations.md`): workspace pnpm con
+`package.json` raíz, `pnpm-workspace.yaml`, `turbo.json`, `.gitignore`, `.editorconfig`, `.nvmrc`, `README.md`,
+`apps/*` y `packages/*`, scripts raíz (`dev`, `build`, `lint`, `typecheck`, `test`, `verify`).
 
-```bash
-git init
-git add CLAUDE.md AGENTS.md ROADMAP.md docs/
-git commit -m "docs: add project charter, roadmap and agent protocol"
-```
-
-Luego abrir una sesión limpia con el prompt de `docs/SESSION_PROMPTS.md` → *Prompt de tarea*, con `TAREA: T-0.1`.
+**Aceptación pendiente:** `pnpm install` sin errores; `pnpm -r exec node -v` lista paquetes; commit
+`chore: bootstrap monorepo`.
 
 ---
 
@@ -28,7 +29,7 @@ Luego abrir una sesión limpia con el prompt de `docs/SESSION_PROMPTS.md` → *P
 
 | ID | Tarea | Rol | Estado | PR / Commit |
 |---|---|---|---|---|
-| T-0.1 | Esqueleto del monorepo | DEVOPS | TODO | — |
+| T-0.1 | Esqueleto del monorepo | DEVOPS | WIP | — |
 | T-0.2 | Config compartida TS/ESLint | DEVOPS | TODO | — |
 | T-0.3 | Docker Compose de desarrollo | DEVOPS | TODO | — |
 | T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS | TODO | — |
@@ -85,16 +86,17 @@ Luego abrir una sesión limpia con el prompt de `docs/SESSION_PROMPTS.md` → *P
 | 2026-11-24 | `packages/contracts` como único contrato API ⇄ Web | Elimina la deriva de tipos entre capas |
 | 2026-11-24 | MinIO en lugar de almacenamiento en la nube | Self-hosted, compatible S3, coste 0 |
 | 2026-11-24 | Pagos inmutables con asiento de reverso | Trazabilidad contable y auditoría real |
+| 2026-12-25 | `docs/` se reorganiza en `context/` (qué construir) y `progress/` (cómo vamos, por fase) | `PROGRESS.md` mezclaba estado vivo con prompts de arranque; mareaba entre sesiones |
 
 ---
 
 ## 4. Deuda técnica y hallazgos
 
-*(Vacío. Aquí se anota lo que se descubre fuera del alcance de la tarea en curso, sin desviarse a arreglarlo.)*
+*(Aquí se anota lo que se descubre fuera del alcance de la tarea en curso, sin desviarse a arreglarlo.)*
 
 | ID | Hallazgo | Origen | Prioridad |
 |---|---|---|---|
-| — | — | — | — |
+| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no cumple el mensaje `chore: bootstrap monorepo` que pide el criterio de aceptación de T-0.1. No se revierte, se completa con el siguiente commit atómico. | T-0.1 | Baja |
 
 ---
 

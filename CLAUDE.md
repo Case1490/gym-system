@@ -124,10 +124,14 @@ gym-sistem/
 │  ├─ Caddyfile
 │  └─ postgres/init.sql
 ├─ docs/
-│  ├─ PROGRESS.md                 # ESTADO VIVO — leer siempre primero
+│  ├─ context/                    # qué construir — no cambia por avance de sprint
+│  │  ├─ REQUIREMENTS.md          # requerimiento tipo "brief de cliente"
+│  │  └─ DATA-MODEL.md
+│  ├─ progress/                   # cómo vamos — ESTADO VIVO, leer siempre primero
+│  │  ├─ STATUS.md                # tablero, decisiones, hallazgos, bloqueos
+│  │  ├─ TEMPLATES.md             # prompts reutilizables por rol
+│  │  └─ phase-0-foundations.md … phase-8-hardening-delivery.md
 │  ├─ ARCHITECTURE.md
-│  ├─ DATA-MODEL.md
-│  ├─ SESSION_PROMPTS.md
 │  └─ adr/0001-....md
 ├─ docker-compose.yml             # desarrollo
 ├─ docker-compose.prod.yml        # despliegue
@@ -229,7 +233,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 - Cuerpo del PR: qué, por qué, cómo probarlo, criterios de aceptación marcados, capturas si toca UI.
 - `pnpm verify` debe pasar **antes** de abrir el PR. Migraciones incluidas en el mismo PR que el código que las usa.
 - No commitear: `.env`, `node_modules`, `dist`, `.next`, volúmenes de Docker, dumps de DB, `*.pdf` generados.
-- Al cerrar una tarea: actualizar `docs/PROGRESS.md` **en el mismo PR**.
+- Al cerrar una tarea: actualizar `docs/progress/STATUS.md` **en el mismo PR**.
 
 ---
 
@@ -239,12 +243,12 @@ Esta sección es obligatoria para cualquier agente.
 
 1. **Una sesión = una tarea** del `ROADMAP.md`. Al terminar, `/clear`.
 2. **Orden de lectura al iniciar sesión** (y nada más):
-   1. `docs/PROGRESS.md` — estado actual
-   2. La entrada de la tarea en `ROADMAP.md`
+   1. `docs/progress/STATUS.md` — estado actual
+   2. La entrada de la tarea en `ROADMAP.md` (o el prompt ya armado en `docs/progress/phase-N-*.md`)
    3. Los archivos listados en el campo `Archivos` de esa tarea
-   4. `docs/DATA-MODEL.md` solo si la tarea toca el esquema
+   4. `docs/context/DATA-MODEL.md` solo si la tarea toca el esquema
 3. **No leas el repo completo.** No hagas inventario de archivos "por contexto". Si necesitas localizar algo, usa búsqueda dirigida por símbolo, no lectura masiva.
-4. **No toques archivos fuera del alcance** declarado en la tarea. Si descubres que hace falta, anótalo en `PROGRESS.md` → sección *Deuda / Hallazgos* y sigue con tu tarea.
+4. **No toques archivos fuera del alcance** declarado en la tarea. Si descubres que hace falta, anótalo en `docs/progress/STATUS.md` → sección *Deuda / Hallazgos* y sigue con tu tarea.
 5. **No refactorices de paso.** Mejora oportunista = PR aparte.
 6. **No vuelvas a leer un archivo que acabas de editar** para "verificar".
 7. Resúmenes de sub-agentes: **máximo 10 líneas**, con archivos modificados, cambios y estado de verificación. Nunca volcados de código.
@@ -284,4 +288,4 @@ Una tarea está terminada cuando:
 4. Las migraciones aplican limpio sobre una base vacía y el seed funciona.
 5. Los endpoints nuevos aparecen en Swagger con DTO de entrada y salida.
 6. Si hay UI: los cuatro estados existen, hay modo oscuro, y funciona con teclado.
-7. `docs/PROGRESS.md` está actualizado y el commit/PR es atómico.
+7. `docs/progress/STATUS.md` está actualizado y el commit/PR es atómico.
