@@ -8,19 +8,19 @@
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
 **Última actualización:** 2026-12-26
-**Fase actual:** FASE 0 — Fundaciones (`docs/progress/phase-0-foundations.md`)
-**Tarea actual:** `T-1.1` — Bootstrap de NestJS (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
+**Fase actual:** FASE 1 — Núcleo del backend (`docs/progress/phase-0-foundations.md` cerrada salvo T-0.4)
+**Tarea actual:** `T-1.2` — Esquema Prisma base (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
 
 ## 1. Siguiente acción concreta
 
-`T-0.4` (Dockerfiles + Caddy + compose prod) sigue bloqueada: depende de T-1.1 y T-2.1, aún `TODO` — sin
-código real en `apps/api`/`apps/web` no hay qué empaquetar en el build-stage. No avanzar T-0.4 hasta que
-alguna de las dos cierre.
+`T-0.4` (Dockerfiles + Caddy + compose prod) sigue bloqueada por su mitad FRONTEND: `T-1.1` ya cerró y
+aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
+No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND ejecuta `T-1.1` o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`), lo que destrabe antes.
+Siguiente paso: BACKEND continua con `T-1.2` (Prisma) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
 
 ---
 
@@ -33,7 +33,7 @@ Siguiente paso: BACKEND ejecuta `T-1.1` o FRONTEND ejecuta `T-2.1` (ver `ROADMAP
 | T-0.3 | Docker Compose de desarrollo       | DEVOPS           | DONE             | `chore(docker): swap minio image and split console after Docker Hub removal` |
 | T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS           | TODO (bloqueada) | —                                                                            |
 | T-0.5 | Hooks de Git y CI                  | DEVOPS           | DONE             | `chore(git): add husky hooks, commitlint and ci workflow`                    |
-| T-1.1 | Bootstrap NestJS                   | BACKEND          | TODO             | —                                                                            |
+| T-1.1 | Bootstrap NestJS                   | BACKEND          | DONE             | `feat(api): bootstrap nestjs with config, swagger and health endpoint`       |
 | T-1.2 | Prisma base + migración inicial    | BACKEND          | TODO             | —                                                                            |
 | T-1.3 | Errores, paginación, auditoría     | BACKEND          | TODO             | —                                                                            |
 | T-1.4 | Auth + refresh rotativo            | BACKEND          | TODO             | —                                                                            |
@@ -76,18 +76,20 @@ Siguiente paso: BACKEND ejecuta `T-1.1` o FRONTEND ejecuta `T-2.1` (ver `ROADMAP
 
 ## 3. Decisiones tomadas
 
-| Fecha      | Decisión                                                                                                                  | Motivo                                                                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-24 | NestJS + Prisma + PostgreSQL para la API                                                                                  | Dominio transaccional y relacional; migraciones versionadas; coste 0                                                                                                         |
-| 2026-11-24 | Next.js 15 + Tailwind 4 + shadcn/ui para la web                                                                           | Server Components para listados, control total del diseño, sin licencias                                                                                                     |
-| 2026-11-24 | Sin pasarela de pago: registro manual con comprobante                                                                     | Restricción de coste 0; Yape/Plin no ofrecen API gratuita para este caso                                                                                                     |
-| 2026-11-24 | Dinero en `Int` de céntimos                                                                                               | Evita errores de coma flotante en importes                                                                                                                                   |
-| 2026-11-24 | `packages/contracts` como único contrato API ⇄ Web                                                                        | Elimina la deriva de tipos entre capas                                                                                                                                       |
-| 2026-11-24 | MinIO en lugar de almacenamiento en la nube                                                                               | Self-hosted, compatible S3, coste 0                                                                                                                                          |
-| 2026-11-24 | Pagos inmutables con asiento de reverso                                                                                   | Trazabilidad contable y auditoría real                                                                                                                                       |
-| 2026-12-25 | `docs/` se reorganiza en `context/` (qué construir) y `progress/` (cómo vamos, por fase)                                  | `PROGRESS.md` mezclaba estado vivo con prompts de arranque; mareaba entre sesiones                                                                                           |
-| 2026-12-26 | Imagen de MinIO: `bitnamilegacy/minio:2025.7.23-debian-12-r2` en vez de `minio/minio`                                     | MinIO retiró `minio/minio` y `minio/mc` de Docker Hub (ago-2025); ver H-3                                                                                                    |
-| 2026-12-26 | Consola web de MinIO en servicio aparte `minio-console` (`bitnamilegacy/minio-object-browser`), API sigue solo en `:9000` | MinIO quitó la consola embebida del binario del servidor en builds recientes; se restauró la consola en `:9001` como contenedor separado para cumplir la aceptación de T-0.3 |
+| Fecha      | Decisión                                                                                                                                                                                            | Motivo                                                                                                                                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-24 | NestJS + Prisma + PostgreSQL para la API                                                                                                                                                            | Dominio transaccional y relacional; migraciones versionadas; coste 0                                                                                                                                                     |
+| 2026-11-24 | Next.js 15 + Tailwind 4 + shadcn/ui para la web                                                                                                                                                     | Server Components para listados, control total del diseño, sin licencias                                                                                                                                                 |
+| 2026-11-24 | Sin pasarela de pago: registro manual con comprobante                                                                                                                                               | Restricción de coste 0; Yape/Plin no ofrecen API gratuita para este caso                                                                                                                                                 |
+| 2026-11-24 | Dinero en `Int` de céntimos                                                                                                                                                                         | Evita errores de coma flotante en importes                                                                                                                                                                               |
+| 2026-11-24 | `packages/contracts` como único contrato API ⇄ Web                                                                                                                                                  | Elimina la deriva de tipos entre capas                                                                                                                                                                                   |
+| 2026-11-24 | MinIO en lugar de almacenamiento en la nube                                                                                                                                                         | Self-hosted, compatible S3, coste 0                                                                                                                                                                                      |
+| 2026-11-24 | Pagos inmutables con asiento de reverso                                                                                                                                                             | Trazabilidad contable y auditoría real                                                                                                                                                                                   |
+| 2026-12-25 | `docs/` se reorganiza en `context/` (qué construir) y `progress/` (cómo vamos, por fase)                                                                                                            | `PROGRESS.md` mezclaba estado vivo con prompts de arranque; mareaba entre sesiones                                                                                                                                       |
+| 2026-12-26 | Imagen de MinIO: `bitnamilegacy/minio:2025.7.23-debian-12-r2` en vez de `minio/minio`                                                                                                               | MinIO retiró `minio/minio` y `minio/mc` de Docker Hub (ago-2025); ver H-3                                                                                                                                                |
+| 2026-12-26 | Consola web de MinIO en servicio aparte `minio-console` (`bitnamilegacy/minio-object-browser`), API sigue solo en `:9000`                                                                           | MinIO quitó la consola embebida del binario del servidor en builds recientes; se restauró la consola en `:9001` como contenedor separado para cumplir la aceptación de T-0.3                                             |
+| 2026-12-26 | `apps/api` fija `typescript@^5.9.3` en vez del `latest` de npm (TypeScript 7.x, el port nativo)                                                                                                     | TS7 es una reescritura reciente; sin confirmar su soporte de `emitDecoratorMetadata`/`experimentalDecorators` (clave para la inyección de dependencias de Nest) se prefirió la rama 5.x estable y ya probada con Nest 11 |
+| 2026-12-26 | Secretos JWT (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`) y `DATABASE_URL`/`COOKIE_DOMAIN` son las variables obligatorias que hacen fallar el arranque si faltan (validación Zod en `env.schema.ts`) | Son las únicas variables de `.env.example` que se entregan en blanco a propósito; exigirlas fuerza a rellenar secretos reales antes de levantar la API, incluso antes de que T-1.4 (auth) las consuma                    |
 
 ---
 
@@ -95,19 +97,19 @@ Siguiente paso: BACKEND ejecuta `T-1.1` o FRONTEND ejecuta `T-2.1` (ver `ROADMAP
 
 _(Aquí se anota lo que se descubre fuera del alcance de la tarea en curso, sin desviarse a arreglarlo.)_
 
-| ID  | Hallazgo                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Origen | Prioridad |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
-| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no traía el mensaje `chore: bootstrap monorepo`. Resuelto: el skeleton real se cerró en un commit aparte con ese mensaje.                                                                                                                                                                                                                                                    | T-0.1  | Cerrado   |
-| H-2 | `apps/api/package.json` y `apps/web/package.json` llevan scripts stub (`echo ... pending T-X.Y`) solo para que `pnpm -r` reconozca el workspace. T-1.1 y T-2.1 deben reemplazarlos por completo, no extenderlos.                                                                                                                                                                                                                                                          | T-0.1  | Media     |
-| H-3 | `minio/minio` y `minio/mc` ya no existen en Docker Hub (retirados ago-2025, licenciamiento). Se migró a `bitnamilegacy/minio` + `bitnamilegacy/minio-object-browser` (espejo congelado, sin actualizaciones futuras). Revisar en T-0.4/T-8.4/despliegue si para entonces conviene mudarse a una imagen con soporte activo (candidatos vistos: imagen oficial de Chainguard, o alternativa S3 self-hosted como SeaweedFS/Garage) — requeriría ADR por ser cambio de stack. | T-0.3  | Media     |
+| ID  | Hallazgo                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Origen | Prioridad       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------- |
+| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no traía el mensaje `chore: bootstrap monorepo`. Resuelto: el skeleton real se cerró en un commit aparte con ese mensaje.                                                                                                                                                                                                                                                    | T-0.1  | Cerrado         |
+| H-2 | `apps/api/package.json` y `apps/web/package.json` llevan scripts stub (`echo ... pending T-X.Y`) solo para que `pnpm -r` reconozca el workspace. T-1.1 y T-2.1 deben reemplazarlos por completo, no extenderlos. T-1.1 ya reemplazó el de `apps/api` por completo; `apps/web` sigue stub hasta que T-2.1 cierre.                                                                                                                                                          | T-0.1  | Media (parcial) |
+| H-3 | `minio/minio` y `minio/mc` ya no existen en Docker Hub (retirados ago-2025, licenciamiento). Se migró a `bitnamilegacy/minio` + `bitnamilegacy/minio-object-browser` (espejo congelado, sin actualizaciones futuras). Revisar en T-0.4/T-8.4/despliegue si para entonces conviene mudarse a una imagen con soporte activo (candidatos vistos: imagen oficial de Chainguard, o alternativa S3 self-hosted como SeaweedFS/Garage) — requeriría ADR por ser cambio de stack. | T-0.3  | Media           |
 
 ---
 
 ## 5. Bloqueos abiertos
 
-| ID  | Bloqueo                                                                                                                                            | Depende de   | Desde      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
-| B-1 | `T-0.4` (Dockerfiles + Caddy + compose prod) no puede avanzar: sin código real en `apps/api`/`apps/web`, los build-stages no tienen qué empaquetar | T-1.1, T-2.1 | 2026-12-26 |
+| ID  | Bloqueo                                                                                                                                                                              | Depende de                  | Desde      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ---------- |
+| B-1 | `T-0.4` sigue sin poder avanzar, ahora solo por su mitad FRONTEND: `T-1.1` cerró y `apps/api` ya tiene código real para el build-stage; `apps/web` sigue stub a la espera de `T-2.1` | T-2.1 (T-1.1 ya no bloquea) | 2026-12-26 |
 
 ---
 
@@ -184,3 +186,26 @@ gymcore -c "select 1"` → OK | `curl :9001` → 200 | `curl :8025` → 200
 - Decisiones: ninguna nueva (ver §3)
 - Hallazgos: ninguno nuevo. `T-0.4` queda bloqueada — ver §5 B-1
 - Siguiente tarea: T-1.1 o T-2.1 (destraba T-0.4)
+
+### T-1.1 — Bootstrap de NestJS · DONE · 2026-12-26
+
+- Archivos: `apps/api/package.json`, `apps/api/tsconfig.json`, `apps/api/vitest.config.ts`,
+  `apps/api/src/main.ts`, `apps/api/src/app.module.ts`, `apps/api/src/app.controller.ts`,
+  `apps/api/src/app.service.ts`, `apps/api/src/config/env.schema.ts`,
+  `apps/api/src/config/env.schema.spec.ts`, `apps/api/src/config/app-config.module.ts`,
+  `apps/api/src/config/app-config.service.ts`, `pnpm-workspace.yaml` (builds aprobados:
+  `esbuild` sí, `@scarf/scarf` no), `pnpm-lock.yaml`
+- Cambios: Nest 11 con config validada por Zod (`ConfigModule.forRoot({ validate })`) que hace fallar el
+  arranque si falta `DATABASE_URL`/`JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET`/`COOKIE_DOMAIN`; pipe global
+  `ZodValidationPipe` (`nestjs-zod`); Helmet + CORS (origen derivado de `WEB_PORT`); prefijo `/api/v1`;
+  Swagger en `/api/docs` vía `cleanupOpenApiDoc`; logging Pino (`nestjs-pino`) con `traceId` por request;
+  `GET /api/v1/health` → `{"status":"ok"}`. Reemplazó por completo el stub de `apps/api/package.json` (H-2).
+- Verificación: `pnpm verify` → 6/6 OK | build real (`node dist/main.js`) con `.env` completo →
+  `curl /api/v1/health` → `200 {"status":"ok"}`, `curl /api/docs` → `200` | mismo build con
+  `JWT_ACCESS_SECRET` vacío → arranque falla (`Error: Variables de entorno invalidas: JWT_ACCESS_SECRET...`)
+  y el proceso termina
+- Decisiones: TypeScript fijado en `^5.9.3` en vez del `latest` (TS7); variables obligatorias de arranque
+  (ver §3)
+- Hallazgos: ninguno nuevo. H-2 queda parcial (solo falta `apps/web`, T-2.1). B-1 ya no depende de T-1.1
+  (ver §5)
+- Siguiente tarea: T-1.2 (Prisma base) — o T-2.1 si lo toma FRONTEND

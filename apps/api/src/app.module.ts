@@ -1,0 +1,35 @@
+import { randomUUID } from 'node:crypto';
+import type { IncomingMessage } from 'node:http';
+
+import { Module } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
+
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { AppConfigModule } from './config/app-config.module';
+import { AppConfigService } from './config/app-config.service';
+
+@Module({
+  imports: [
+    AppConfigModule,
+    LoggerModule.forRootAsync({
+      imports: [AppConfigModule],
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => ({
+        pinoHttp: {
+          genReqId: (req: IncomingMessage) => {
+            const header = req.headers['x-request-id'];
+            return typeof header === 'string' ? header : randomUUID();
+          },
+          customProps: (req: IncomingMessage) => ({ traceId: String(req.id) }),
+          ...(config.isProduction
+            ? {}
+            : { transport: { target: 'pino-pretty', options: { singleLine: true } } }),
+        },
+      }),
+    }),
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
