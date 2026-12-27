@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Prisma } from '@prisma/client';
 import type { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 
 import { PrismaService } from '../../infra/prisma/prisma.service';
 
@@ -35,9 +35,14 @@ export class AuditInterceptor implements NestInterceptor {
 
     const request = context.switchToHttp().getRequest<AuditableRequest>();
 
+    // switchMap (not tap) so a failed audit write surfaces as a request
+    // error instead of a silently-swallowed rejection: auditing is mandatory
+    // for the actions this decorator is applied to, so the response must not
+    // report success unless the audit row was actually written.
     return next.handle().pipe(
-      tap((result: unknown) => {
-        void this.recordAuditLog(metadata, request, result);
+      switchMap(async (result: unknown) => {
+        await this.recordAuditLog(metadata, request, result);
+        return result;
       }),
     );
   }
@@ -47,17 +52,36 @@ export class AuditInterceptor implements NestInterceptor {
     request: AuditableRequest,
     result: unknown,
   ): Promise<void> {
-    await this.prisma.auditLog.create({
-      data: {
-        actorUserId: request.user?.id ?? null,
-        action: metadata.action,
-        entityType: metadata.entityType,
-        entityId: extractEntityId(result, request.params),
-        afterData: toJsonValue(result),
-        traceId: request.id === undefined ? null : String(request.id),
-      },
-    });
+    const data: Prisma.AuditLogUncheckedCreateInput = {
+      actorUserId: request.user?.id ?? null,
+      action: metadata.action,
+      entityType: metadata.entityType,
+      entityId: extractEntityId(result, request.params),
+      traceId: sanitizeTraceId(request.id),
+    };
+
+    if (metadata.captureResult) {
+      data.afterData = toJsonValue(result);
+    }
+
+    await this.prisma.auditLog.create({ data });
   }
+}
+
+// Request ids may originate from the client-supplied `x-request-id` header
+// (see main.ts's pinoHttp.genReqId), so they are untrusted input: reject
+// anything outside a safe charset/length before it is persisted, to keep an
+// attacker from injecting control characters into audit_logs or any log line
+// that later echoes this traceId.
+const TRACE_ID_PATTERN = /^[a-zA-Z0-9_-]{1,100}$/;
+
+function sanitizeTraceId(id: string | number | undefined): string | null {
+  if (id === undefined) {
+    return null;
+  }
+
+  const candidate = String(id);
+  return TRACE_ID_PATTERN.test(candidate) ? candidate : null;
 }
 
 function extractEntityId(result: unknown, params: Record<string, string>): string {
