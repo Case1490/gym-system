@@ -14,7 +14,12 @@
     "test": "turbo run test",
     "verify": "turbo run lint typecheck test",
     "format": "prettier --write .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:generate": "pnpm --filter @gymcore/api db:generate",
+    "db:migrate": "pnpm --filter @gymcore/api db:migrate",
+    "db:deploy": "pnpm --filter @gymcore/api db:deploy",
+    "db:studio": "pnpm --filter @gymcore/api db:studio",
+    "db:reset": "pnpm --filter @gymcore/api db:reset"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.6.0",

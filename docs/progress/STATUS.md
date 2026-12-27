@@ -7,9 +7,9 @@
 > `ROADMAP.md`. Este archivo solo dice **en qué estamos** y **qué sigue**. El prompt para arrancar cada fase está
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
-**Última actualización:** 2026-12-26
+**Última actualización:** 2026-12-27
 **Fase actual:** FASE 1 — Núcleo del backend (`docs/progress/phase-0-foundations.md` cerrada salvo T-0.4)
-**Tarea actual:** `T-1.2` — Esquema Prisma base (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
+**Tarea actual:** `T-1.3` — Errores, paginación, auditoría (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
@@ -20,7 +20,7 @@
 aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
 No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND continua con `T-1.2` (Prisma) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
+Siguiente paso: BACKEND continua con `T-1.3` (errores/paginación/auditoría) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
 
 ---
 
@@ -34,7 +34,7 @@ Siguiente paso: BACKEND continua con `T-1.2` (Prisma) o FRONTEND ejecuta `T-2.1`
 | T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS           | TODO (bloqueada) | —                                                                            |
 | T-0.5 | Hooks de Git y CI                  | DEVOPS           | DONE             | `chore(git): add husky hooks, commitlint and ci workflow`                    |
 | T-1.1 | Bootstrap NestJS                   | BACKEND          | DONE             | `feat(api): bootstrap nestjs with config, swagger and health endpoint`       |
-| T-1.2 | Prisma base + migración inicial    | BACKEND          | TODO             | —                                                                            |
+| T-1.2 | Prisma base + migración inicial    | BACKEND          | DONE             | `feat(api): add prisma schema and initial migration`                         |
 | T-1.3 | Errores, paginación, auditoría     | BACKEND          | TODO             | —                                                                            |
 | T-1.4 | Auth + refresh rotativo            | BACKEND          | TODO             | —                                                                            |
 | T-1.5 | RBAC con CASL                      | BACKEND          | TODO             | —                                                                            |
@@ -97,11 +97,12 @@ Siguiente paso: BACKEND continua con `T-1.2` (Prisma) o FRONTEND ejecuta `T-2.1`
 
 _(Aquí se anota lo que se descubre fuera del alcance de la tarea en curso, sin desviarse a arreglarlo.)_
 
-| ID  | Hallazgo                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Origen | Prioridad       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------- |
-| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no traía el mensaje `chore: bootstrap monorepo`. Resuelto: el skeleton real se cerró en un commit aparte con ese mensaje.                                                                                                                                                                                                                                                    | T-0.1  | Cerrado         |
-| H-2 | `apps/api/package.json` y `apps/web/package.json` llevan scripts stub (`echo ... pending T-X.Y`) solo para que `pnpm -r` reconozca el workspace. T-1.1 y T-2.1 deben reemplazarlos por completo, no extenderlos. T-1.1 ya reemplazó el de `apps/api` por completo; `apps/web` sigue stub hasta que T-2.1 cierre.                                                                                                                                                          | T-0.1  | Media (parcial) |
-| H-3 | `minio/minio` y `minio/mc` ya no existen en Docker Hub (retirados ago-2025, licenciamiento). Se migró a `bitnamilegacy/minio` + `bitnamilegacy/minio-object-browser` (espejo congelado, sin actualizaciones futuras). Revisar en T-0.4/T-8.4/despliegue si para entonces conviene mudarse a una imagen con soporte activo (candidatos vistos: imagen oficial de Chainguard, o alternativa S3 self-hosted como SeaweedFS/Garage) — requeriría ADR por ser cambio de stack. | T-0.3  | Media           |
+| ID  | Hallazgo                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Origen | Prioridad                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------- |
+| H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no traía el mensaje `chore: bootstrap monorepo`. Resuelto: el skeleton real se cerró en un commit aparte con ese mensaje.                                                                                                                                                                                                                                                      | T-0.1  | Cerrado                   |
+| H-2 | `apps/api/package.json` y `apps/web/package.json` llevan scripts stub (`echo ... pending T-X.Y`) solo para que `pnpm -r` reconozca el workspace. T-1.1 y T-2.1 deben reemplazarlos por completo, no extenderlos. T-1.1 ya reemplazó el de `apps/api` por completo; `apps/web` sigue stub hasta que T-2.1 cierre.                                                                                                                                                            | T-0.1  | Media (parcial)           |
+| H-4 | En esta máquina, el servicio nativo de Windows `postgresql-x64-18` escucha también en `:5432` y compite con el proxy de Docker, haciendo fallar la autenticación de Prisma contra el Postgres del `docker-compose.yml`. Se verificó T-1.2 remapeando temporalmente `POSTGRES_PORT` a `5433` solo en `.env` local (no versionado) y revirtiendo después. Si vuelve a aparecer, remapear puerto en `.env` local o detener el servicio nativo — no tocar `docker-compose.yml`. | T-1.2  | Media (solo esta máquina) |
+| H-3 | `minio/minio` y `minio/mc` ya no existen en Docker Hub (retirados ago-2025, licenciamiento). Se migró a `bitnamilegacy/minio` + `bitnamilegacy/minio-object-browser` (espejo congelado, sin actualizaciones futuras). Revisar en T-0.4/T-8.4/despliegue si para entonces conviene mudarse a una imagen con soporte activo (candidatos vistos: imagen oficial de Chainguard, o alternativa S3 self-hosted como SeaweedFS/Garage) — requeriría ADR por ser cambio de stack.   | T-0.3  | Media                     |
 
 ---
 
@@ -209,3 +210,21 @@ gymcore -c "select 1"` → OK | `curl :9001` → 200 | `curl :8025` → 200
 - Hallazgos: ninguno nuevo. H-2 queda parcial (solo falta `apps/web`, T-2.1). B-1 ya no depende de T-1.1
   (ver §5)
 - Siguiente tarea: T-1.2 (Prisma base) — o T-2.1 si lo toma FRONTEND
+
+### T-1.2 — Esquema Prisma base + migración inicial · DONE · 2026-12-27
+
+- Archivos: `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/20261227035457_init/**`,
+  `apps/api/src/infra/prisma/{prisma.service.ts,prisma.module.ts}`, `docs/context/DATA-MODEL.md`,
+  `apps/api/package.json` (deps `prisma`/`@prisma/client` + scripts `db:*`), `package.json` raíz
+  (scripts `db:*` → `pnpm --filter @gymcore/api`), `pnpm-workspace.yaml` (aprueba build scripts de
+  `prisma`/`@prisma/client`), `pnpm-lock.yaml`
+- Cambios: modelos `User`, `Member`, `Plan`, `Membership`, `Payment`, `Attendance`, `AuditLog` (`Role`
+  como enum nativo en `User`, no tabla aparte — RBAC de 4 roles fijos); dinero en `Int` céntimos;
+  `deletedAt` en entidades de negocio, sin él en `Attendance`/`AuditLog` (logs inmutables); `Payment`
+  inmutable con reverso self-relation (`reversalOfPaymentId`); `PrismaService`/`PrismaModule` (`@Global`)
+  en `infra/prisma`.
+- Verificación: `pnpm db:migrate` aplicó limpio sobre base vacía (migración `20261227035457_init`) |
+  `pnpm db:generate` → OK | `pnpm verify` → 6/6 OK
+- Decisiones: `Role` es enum en `User`, no modelo/tabla propia (ver entregable T-1.2 del ROADMAP)
+- Hallazgos: H-4 — conflicto de puerto `:5432` con Postgres nativo de Windows en esta máquina (ver §4)
+- Siguiente tarea: T-1.3 (errores/paginación/auditoría) — o T-2.1 si lo toma FRONTEND

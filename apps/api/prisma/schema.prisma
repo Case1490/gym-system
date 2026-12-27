@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  RECEPTION
+  COACH
+  MEMBER
+}
+
+enum PlanType {
+  DAY_PASS
+  SESSION_PACK
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRING
+  OVERDUE
+  FROZEN
+  CANCELLED
+  INACTIVE
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  YAPE
+  PLIN
+  CARD
+  OTHER
+}
+
+enum PaymentType {
+  CHARGE
+  REVERSAL
+}
+
+enum CheckinMethod {
+  QR
+  DOCUMENT
+  CODE
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  role         Role
+  isActive     Boolean   @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  registeredPayments Payment[]  @relation("PaymentRegisteredBy")
+  auditLogs          AuditLog[] @relation("AuditLogActor")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Member {
+  id                    String    @id @default(uuid())
+  documentId            String    @unique
+  fullName              String
+  email                 String?
+  phone                 String?
+  birthDate             DateTime?
+  address               String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  medicalNotes          String?
+  photoUrl              String?
+  qrCode                String?   @unique
+  deletedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  memberships Membership[]
+  attendances Attendance[]
+
+  @@index([deletedAt])
+  @@map("members")
+}
+
+model Plan {
+  id                String    @id @default(uuid())
+  name              String
+  type              PlanType
+  durationDays      Int?
+  sessionsCount     Int?
+  priceCents        Int
+  freezeDaysAllowed Int       @default(0)
+  isActive          Boolean   @default(true)
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  memberships Membership[]
+
+  @@index([isActive])
+  @@map("plans")
+}
+
+model Membership {
+  id                  String            @id @default(uuid())
+  memberId            String
+  planId              String
+  status               MembershipStatus
+  startDate           DateTime
+  endDate              DateTime
+  priceCentsSnapshot   Int
+  freezeDaysUsed       Int               @default(0)
+  sessionsRemaining    Int?
+  cancelledAt          DateTime?
+  deletedAt            DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  member   Member    @relation(fields: [memberId], references: [id])
+  plan     Plan      @relation(fields: [planId], references: [id])
+  payments Payment[]
+
+  @@index([memberId, status])
+  @@index([endDate])
+  @@map("memberships")
+}
+
+model Payment {
+  id                  String        @id @default(uuid())
+  membershipId         String
+  amountCents         Int
+  method              PaymentMethod
+  type                PaymentType   @default(CHARGE)
+  operationNumber      String?
+  receiptNumber       String        @unique
+  voucherUrl           String?
+  reversalOfPaymentId String?       @unique
+  registeredByUserId  String
+  paidAt              DateTime      @default(now())
+  deletedAt           DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  membership     Membership @relation(fields: [membershipId], references: [id])
+  registeredBy   User       @relation("PaymentRegisteredBy", fields: [registeredByUserId], references: [id])
+  reversalOf     Payment?   @relation("PaymentReversal", fields: [reversalOfPaymentId], references: [id])
+  reversedByEntry Payment?  @relation("PaymentReversal")
+
+  @@index([membershipId])
+  @@index([paidAt])
+  @@map("payments")
+}
+
+model Attendance {
+  id            String        @id @default(uuid())
+  memberId      String
+  method        CheckinMethod
+  allowed       Boolean
+  deniedReason  String?
+  checkedInAt   DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+
+  member Member @relation(fields: [memberId], references: [id])
+
+  @@index([memberId, checkedInAt])
+  @@map("attendances")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorUserId  String?
+  action       String
+  entityType   String
+  entityId     String
+  beforeData   Json?
+  afterData    Json?
+  traceId      String?
+  createdAt    DateTime @default(now())
+
+  actor User? @relation("AuditLogActor", fields: [actorUserId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
