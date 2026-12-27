@@ -9,18 +9,20 @@
 
 **Última actualización:** 2026-12-26
 **Fase actual:** FASE 0 — Fundaciones (`docs/progress/phase-0-foundations.md`)
-**Tarea actual:** `T-0.3` — Docker Compose de desarrollo
+**Tarea actual:** `T-0.4` — Dockerfiles de API y Web + Caddy
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
 
 ## 1. Siguiente acción concreta
 
-Ejecutar `T-0.3` (ver `ROADMAP.md`): `docker-compose.yml`, `.env.example`, `docker/postgres/init.sql`.
-Servicios `postgres:16.4-alpine`, `redis:7.4-alpine`, `minio`, `mailpit` con healthchecks y volúmenes nombrados.
+Ejecutar `T-0.4` (ver `ROADMAP.md`): `docker/api.Dockerfile`, `docker/web.Dockerfile`, `docker/Caddyfile`,
+`docker-compose.prod.yml`. Builds multi-stage (deps → build → runner con usuario no root), compose de
+producción con Caddy. Depende de T-1.1 y T-2.1 (aún `TODO`): los Dockerfiles no tendrán código real de
+`apps/api`/`apps/web` que empaquetar hasta entonces — coordinar o avisar al usuario si se ataca antes.
 
-**Aceptación:** `docker compose up -d` deja los 4 servicios `healthy`; `psql` conecta; MinIO responde en `:9001`;
-Mailpit en `:8025`.
+**Aceptación:** `docker compose -f docker-compose.prod.yml up -d --build` sirve la web en `:80` y la API tras
+`/api`; tamaño de imagen de API < 400 MB.
 
 ---
 
@@ -30,7 +32,7 @@ Mailpit en `:8025`.
 |---|---|---|---|---|
 | T-0.1 | Esqueleto del monorepo | DEVOPS | DONE | `chore: bootstrap monorepo` |
 | T-0.2 | Config compartida TS/ESLint | DEVOPS | DONE | `chore(config): add shared tsconfig and eslint flat config` |
-| T-0.3 | Docker Compose de desarrollo | DEVOPS | TODO | — |
+| T-0.3 | Docker Compose de desarrollo | DEVOPS | DONE | `chore(docker): swap minio image and split console after Docker Hub removal` |
 | T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS | TODO | — |
 | T-0.5 | Hooks de Git y CI | DEVOPS | TODO | — |
 | T-1.1 | Bootstrap NestJS | BACKEND | TODO | — |
@@ -86,6 +88,8 @@ Mailpit en `:8025`.
 | 2026-11-24 | MinIO en lugar de almacenamiento en la nube | Self-hosted, compatible S3, coste 0 |
 | 2026-11-24 | Pagos inmutables con asiento de reverso | Trazabilidad contable y auditoría real |
 | 2026-12-25 | `docs/` se reorganiza en `context/` (qué construir) y `progress/` (cómo vamos, por fase) | `PROGRESS.md` mezclaba estado vivo con prompts de arranque; mareaba entre sesiones |
+| 2026-12-26 | Imagen de MinIO: `bitnamilegacy/minio:2025.7.23-debian-12-r2` en vez de `minio/minio` | MinIO retiró `minio/minio` y `minio/mc` de Docker Hub (ago-2025); ver H-3 |
+| 2026-12-26 | Consola web de MinIO en servicio aparte `minio-console` (`bitnamilegacy/minio-object-browser`), API sigue solo en `:9000` | MinIO quitó la consola embebida del binario del servidor en builds recientes; se restauró la consola en `:9001` como contenedor separado para cumplir la aceptación de T-0.3 |
 
 ---
 
@@ -97,6 +101,7 @@ Mailpit en `:8025`.
 |---|---|---|---|
 | H-1 | El primer commit (`879cfaa "first commit"`) subió solo docs + docker-compose + .env.example; no traía el mensaje `chore: bootstrap monorepo`. Resuelto: el skeleton real se cerró en un commit aparte con ese mensaje. | T-0.1 | Cerrado |
 | H-2 | `apps/api/package.json` y `apps/web/package.json` llevan scripts stub (`echo ... pending T-X.Y`) solo para que `pnpm -r` reconozca el workspace. T-1.1 y T-2.1 deben reemplazarlos por completo, no extenderlos. | T-0.1 | Media |
+| H-3 | `minio/minio` y `minio/mc` ya no existen en Docker Hub (retirados ago-2025, licenciamiento). Se migró a `bitnamilegacy/minio` + `bitnamilegacy/minio-object-browser` (espejo congelado, sin actualizaciones futuras). Revisar en T-0.4/T-8.4/despliegue si para entonces conviene mudarse a una imagen con soporte activo (candidatos vistos: imagen oficial de Chainguard, o alternativa S3 self-hosted como SeaweedFS/Garage) — requeriría ADR por ser cambio de stack. | T-0.3 | Media |
 
 ---
 
@@ -147,3 +152,17 @@ Copiar al final de cada sesión, antes del commit:
 - Decisiones: ninguna nueva (ver §3)
 - Hallazgos: ninguno
 - Siguiente tarea: T-0.3
+
+### T-0.3 — Docker Compose de desarrollo · DONE · 2026-12-26
+- Archivos: `docker-compose.yml`, `.env.example` (ya existían desde `879cfaa`; se corrigió la imagen y el
+  servicio de MinIO)
+- Cambios: `minio/minio` y `minio/mc` fueron retirados de Docker Hub (ver H-3) — se cambió la imagen a
+  `bitnamilegacy/minio:2025.7.23-debian-12-r2` (crea buckets vía `MINIO_DEFAULT_BUCKETS`, se eliminó el
+  sidecar `minio-init`); la consola web ya no viene embebida en el servidor, así que se agregó el servicio
+  `minio-console` (`bitnamilegacy/minio-object-browser`) sirviendo `:9001` (sin healthcheck: la imagen no
+  trae shell/curl). Se sumaron `MINIO_CONSOLE_PBKDF_PASSPHRASE/SALT` a `.env.example`.
+- Verificación: `docker compose up -d` → postgres, redis, minio, mailpit `healthy` (4/4) | `psql -U gymcore -d
+  gymcore -c "select 1"` → OK | `curl :9001` → 200 | `curl :8025` → 200
+- Decisiones: ver §3 (2026-12-26, dos entradas sobre MinIO)
+- Hallazgos: H-3 (ver §4)
+- Siguiente tarea: T-0.4
