@@ -16,6 +16,7 @@
     "db:reset": "prisma migrate reset"
   },
   "dependencies": {
+    "@casl/ability": "^7.1.4",
     "@gymcore/contracts": "workspace:*",
     "@nestjs/common": "^11.2.15",
     "@nestjs/config": "^12.1.2",

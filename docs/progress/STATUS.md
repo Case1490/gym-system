@@ -9,7 +9,7 @@
 
 **Última actualización:** 2026-12-28
 **Fase actual:** FASE 1 — Núcleo del backend (`docs/progress/phase-0-foundations.md` cerrada salvo T-0.4)
-**Tarea actual:** `T-1.5` — RBAC con CASL (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
+**Tarea actual:** `T-1.6` — Seed demo (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
@@ -20,7 +20,7 @@
 aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
 No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND continua con `T-1.5` (RBAC con CASL) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
+Siguiente paso: BACKEND continua con `T-1.6` (Seed demo) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
 
 ---
 
@@ -37,7 +37,7 @@ Siguiente paso: BACKEND continua con `T-1.5` (RBAC con CASL) o FRONTEND ejecuta 
 | T-1.2 | Prisma base + migración inicial    | BACKEND          | DONE             | `feat(api): add prisma schema and initial migration`                         |
 | T-1.3 | Errores, paginación, auditoría     | BACKEND          | DONE             | `feat(api): add common error handling, pagination and audit interceptor`     |
 | T-1.4 | Auth + refresh rotativo            | BACKEND          | DONE             | `feat(api): add auth module with rotating refresh tokens`                    |
-| T-1.5 | RBAC con CASL                      | BACKEND          | TODO             | —                                                                            |
+| T-1.5 | RBAC con CASL                      | BACKEND          | DONE             | `feat(api): add RBAC with CASL abilities`                                    |
 | T-1.6 | Seed demo                          | BACKEND          | TODO             | —                                                                            |
 | T-2.1 | Bootstrap Next.js + design system  | FRONTEND         | TODO             | —                                                                            |
 | T-2.2 | Capa de datos y cliente HTTP       | FRONTEND         | TODO             | —                                                                            |
@@ -284,3 +284,24 @@ redis.constants.ts}`, `packages/contracts/src/auth/**` (+ `package.json`/`tsconf
 - Decisiones: ninguna nueva de arquitectura
 - Hallazgos: H-7 (clasificación de reuso tras logout), H-8 (recurrencia de H-4 en esta tarea)
 - Siguiente tarea: T-1.5 (RBAC con CASL) — o T-2.1 si lo toma FRONTEND
+
+### T-1.5 — RBAC con CASL · DONE · 2026-12-28
+
+- Archivos: `packages/contracts/src/rbac/{permission-matrix.ts,index.ts}` (+ export en
+  `packages/contracts/src/index.ts`), `apps/api/src/modules/auth/ability/{ability.factory.ts,
+ability.factory.spec.ts}`, `apps/api/src/common/guards/{check-ability.decorator.ts,policies.guard.ts,
+policies.guard.integration.spec.ts}`, `apps/api/package.json` (+ `@casl/ability@^7.1.4`), `pnpm-lock.yaml`.
+- Cambios: `PERMISSION_MATRIX` puro por rol (`ADMIN` manage all; `RECEPTION` manage Member/MedicalRecord/
+  Membership/Payment/Attendance/Sale + read Class/Report; `COACH` manage Class/Routine/Measurement + read
+  Member/Attendance, sin MedicalRecord/Payment/Staff/Audit; `MEMBER` sin reglas — acceso "propio" queda para
+  la capa de servicio de cada módulo futuro); `AbilityFactory` construye `AppAbility` (CASL v7,
+  `AbilityBuilder`+`createMongoAbility`) desde la matriz; `PoliciesGuard` (opt-in vía `@CheckAbility(...)`,
+  401 si no hay `request.user`, 403 `FORBIDDEN_RESOURCE` si `ability.cannot`) corre después de `JwtAuthGuard`.
+- Verificación: `pnpm --filter @gymcore/api test` → 11/11 archivos, 36/36 tests (incluye 4 unitarios de
+  `AbilityFactory` por rol y 4 de integración de `PoliciesGuard` sobre endpoint protegido con
+  `@CheckAbility({action:'read',subject:'MedicalRecord'})`: ADMIN/RECEPTION → 200, COACH/MEMBER → 403) |
+  `pnpm verify` → 10/10 tareas OK
+- Decisiones: ninguna nueva de arquitectura (matriz vive en `packages/contracts` sin condiciones por
+  instancia; ownership por socio se resuelve en servicio cuando exista el módulo correspondiente)
+- Hallazgos: ninguno nuevo
+- Siguiente tarea: T-1.6 (Seed demo) — o T-2.1 si lo toma FRONTEND
