@@ -57,4 +57,15 @@ export class AppConfigService {
       refreshTtl: this.configService.get('JWT_REFRESH_TTL', { infer: true }),
     };
   }
+
+  get redisUrl(): string {
+    return this.configService.get('REDIS_URL', { infer: true });
+  }
+
+  get auth(): { maxFailedAttempts: number; lockoutMinutes: number } {
+    return {
+      maxFailedAttempts: this.configService.get('AUTH_MAX_FAILED_ATTEMPTS', { infer: true }),
+      lockoutMinutes: this.configService.get('AUTH_LOCKOUT_MINUTES', { infer: true }),
+    };
+  }
 }

@@ -10,6 +10,7 @@ const validEnv = {
   JWT_ACCESS_SECRET: 'access-secret',
   JWT_REFRESH_SECRET: 'refresh-secret',
   COOKIE_DOMAIN: 'localhost',
+  REDIS_URL: 'redis://localhost:6379',
 };
 
 describe('validateEnv', () => {

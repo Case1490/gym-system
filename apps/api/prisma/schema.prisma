@@ -62,11 +62,29 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  registeredPayments Payment[]  @relation("PaymentRegisteredBy")
-  auditLogs          AuditLog[] @relation("AuditLogActor")
+  registeredPayments Payment[]      @relation("PaymentRegisteredBy")
+  auditLogs          AuditLog[]     @relation("AuditLogActor")
+  refreshTokens      RefreshToken[]
 
   @@index([role])
   @@map("users")
+}
+
+model RefreshToken {
+  id                  String    @id @default(uuid())
+  userId              String
+  familyId            String
+  tokenHash           String    @unique
+  replacedByTokenHash String?
+  revokedAt           DateTime?
+  expiresAt           DateTime
+  createdAt           DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }
 
 model Member {
