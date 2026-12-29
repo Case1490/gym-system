@@ -8,8 +8,8 @@
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
 **Última actualización:** 2026-12-28
-**Fase actual:** FASE 1 — Núcleo del backend (`docs/progress/phase-0-foundations.md` cerrada salvo T-0.4)
-**Tarea actual:** `T-1.6` — Seed demo (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
+**Fase actual:** FASE 1 cerrada (Núcleo del backend) salvo `T-0.4`, que sigue bloqueada por FRONTEND
+**Tarea actual:** `T-3.1` — Módulo de socios (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
@@ -20,7 +20,7 @@
 aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
 No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND continua con `T-1.6` (Seed demo) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
+Siguiente paso: BACKEND continua con `T-3.1` (Socios, API) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
 
 ---
 
@@ -38,7 +38,7 @@ Siguiente paso: BACKEND continua con `T-1.6` (Seed demo) o FRONTEND ejecuta `T-2
 | T-1.3 | Errores, paginación, auditoría     | BACKEND          | DONE             | `feat(api): add common error handling, pagination and audit interceptor`     |
 | T-1.4 | Auth + refresh rotativo            | BACKEND          | DONE             | `feat(api): add auth module with rotating refresh tokens`                    |
 | T-1.5 | RBAC con CASL                      | BACKEND          | DONE             | `feat(api): add RBAC with CASL abilities`                                    |
-| T-1.6 | Seed demo                          | BACKEND          | TODO             | —                                                                            |
+| T-1.6 | Seed demo                          | BACKEND          | DONE             | `feat(api): add demo seed data`                                              |
 | T-2.1 | Bootstrap Next.js + design system  | FRONTEND         | TODO             | —                                                                            |
 | T-2.2 | Capa de datos y cliente HTTP       | FRONTEND         | TODO             | —                                                                            |
 | T-2.3 | Login y guardas de sesión          | FRONTEND         | TODO             | —                                                                            |
@@ -107,6 +107,7 @@ _(Aquí se anota lo que se descubre fuera del alcance de la tarea en curso, sin 
 | H-6 | Revisión de seguridad automática sobre el commit de T-1.3 encontró 3 hallazgos en `AuditInterceptor`, corregidos en el mismo PR: (1) `afterData` guardaba el `result` completo del controller sin redacción — ahora es opt-in vía `@Audit({ captureResult: true })`, default `false`; (2) la escritura en `audit_logs` era _fire-and-forget_ (`tap` + `void`), así que un fallo de Prisma dejaba la respuesta en éxito sin auditoría — ahora el interceptor usa `switchMap` y espera la escritura: si falla, la petición falla (auditoría es obligatoria, no best-effort); (3) `traceId` venía sin sanear de `request.id`, que a su vez puede venir del header `x-request-id` del cliente (`main.ts`, T-1.1) — ahora se valida contra `^[a-zA-Z0-9_-]{1,100}$` antes de persistir. Pendiente (fuera del alcance de `common/**`): `main.ts`/`pinoHttp.genReqId` sigue confiando en el header del cliente tal cual para los logs de Pino — revisar cuando se toque esa config (posible candidato: T-1.4 o un hardening posterior).                                                         | T-1.3  | Media (parcial, ver pendiente)                |
 | H-7 | `domain/token-family.ts::decideRefreshOutcome` clasifica como `'reused'` (→ revoca la familia completa) **cualquier** fila con `revokedAt` no nulo, sin distinguir "revocado por rotación/reuso" de "revocado por logout". Es intencional y más seguro (cualquier intento de reusar un token ya muerto re-dispara la revocación de familia, que es idempotente), pero implica que reusar un refresh token tras `logout` también responde `401 REFRESH_TOKEN_REUSED` en vez de `REFRESH_TOKEN_INVALID`. Documentado aquí porque no es obvio desde el código ni desde el `ROADMAP.md`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | T-1.4  | Baja (comportamiento intencional, no bloquea) |
 | H-8 | En esta máquina, el servicio nativo `postgresql-x64-18` sigue compitiendo con `:5432` (ver H-4): no se pudo correr `prisma migrate status`/`migrate deploy` contra el Postgres de Docker en esta sesión (auth falla con el servicio nativo). Se verificó igual que la migración `20261227042847_add_refresh_tokens` ya estaba aplicada y la tabla `refresh_tokens` existe con el esquema esperado en el volumen de Docker (`docker compose exec postgres psql -c '\dt'`), y el SQL de la migración es una `CREATE TABLE` simple sin dependencias riesgosas. No se forzó un reseteo del volumen local (acción destructiva fuera de lo que corresponde a un sub-agente). Pendiente si hace falta confirmar un `migrate deploy` 100% limpio: remapear `POSTGRES_PORT` en `.env` local como ya se hizo en T-1.2.                                                                                                                                                                                                                                                                             | T-1.4  | Baja (mismo hallazgo que H-4, no bloquea)     |
+| H-9 | `PrismaModule` (`src/infra/prisma/prisma.module.ts`, `@Global()`) nunca se importa en ningún módulo (`AppModule` solo importa `AppConfigModule`/`AuthModule`/`LoggerModule`). Un módulo `@Global()` no se instancia si nada lo importa al menos una vez, así que `PrismaService` no está disponible pese a ser `@Global`: `node dist/main.js` falla en el arranque con `UnknownDependenciesException` al resolver `PrismaService` dentro de `AuthRepository`. Bug pre-existente, no introducido por T-1.6; fuera del alcance de esta tarea (`apps/api/prisma/seed.ts` únicamente, nada de `app.module.ts`/`modules/**`). Bloqueó la verificación E2E de login vía servidor real; se verificó en su lugar el hash argon2id del admin del seed directo contra la base (`argon2.verify('Demo123!')` → `true`) y los 36/36 tests de `pnpm verify` (usan `PrismaService` mockeado, no el DI real). Corregir con un `import PrismaModule` en `AppModule` antes de abrir cualquier endpoint que dependa de él.                                                                                  | T-1.6  | Alta (bloquea el arranque real del API hoy)   |
 
 ---
 
@@ -305,3 +306,26 @@ policies.guard.integration.spec.ts}`, `apps/api/package.json` (+ `@casl/ability@
   instancia; ownership por socio se resuelve en servicio cuando exista el módulo correspondiente)
 - Hallazgos: ninguno nuevo
 - Siguiente tarea: T-1.6 (Seed demo) — o T-2.1 si lo toma FRONTEND
+
+### T-1.6 — Seed de datos demo · DONE · 2026-12-28
+
+- Archivos: `apps/api/prisma/seed.ts` (nuevo); `apps/api/package.json` (+ script `db:seed`, campo
+  `prisma.seed` → `tsx prisma/seed.ts`); `package.json` raíz (+ script `db:seed`).
+- Cambios: seed idempotente vía `upsert` con ids deterministas (`user-admin-01`, `member-001..040`,
+  `membership-001..040`, `payment-0001..0120`, `attendance-0001..0400`) — 1 `ADMIN`, 1 `RECEPTION`,
+  2 `COACH` (hash real reusando `hashPassword` de T-1.4, contraseña demo `Demo123!`); 4 `Plan`
+  (`DAY_PASS`/`SESSION_PACK`/`MONTHLY`/`ANNUAL`); 40 `Member` (1 cada 3 con `medicalNotes`/contacto de
+  emergencia, el resto `null`) con `Membership` cubriendo los 5 estados pedidos
+  (`ACTIVE/EXPIRING/OVERDUE/FROZEN/INACTIVE`, fijados a mano — el motor real es T-3.2); 120 `Payment`
+  (3 por socio, método y `registeredByUserId` variados, `receiptNumber` secuencial `REC-000001..000120`
+  sin huecos); 400 `Attendance` (10 por socio, repartidas en los últimos ~90 días, con `allowed:false`
+  para socios `OVERDUE`/`INACTIVE`).
+- Verificación: `prisma migrate reset --force` + seed → OK; seed corrido dos veces seguidas sin reset →
+  conteos idénticos (`users=4, plans=4, members=40, memberships=40, payments=120, attendances=400`), sin
+  duplicados; `pnpm --filter @gymcore/api typecheck`/`lint` → OK; `pnpm verify` → 10/10 tareas OK (36/36
+  tests); login del admin del seed: no se pudo probar end-to-end vía `node dist/main.js` por H-9 (bug
+  pre-existente, fuera de alcance), se verificó en su lugar `argon2.verify(hash, 'Demo123!')` → `true`
+  contra el hash real ya guardado en la base por el seed.
+- Decisiones: ninguna nueva de arquitectura
+- Hallazgos: H-9 (`PrismaModule` global nunca importado, bloquea el arranque real del API — ver §4)
+- Siguiente tarea: T-3.1 (Módulo de socios) — o T-2.1 si lo toma FRONTEND. Antes de T-3.1, resolver H-9.
