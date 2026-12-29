@@ -18,6 +18,12 @@ export const envSchema = z.object({
   APP_TIMEZONE: z.string().min(1).default('America/Lima'),
   APP_CURRENCY: z.string().min(1).default('PEN'),
   APP_LOCALE: z.string().min(1).default('es-PE'),
+  S3_ENDPOINT: z.string().min(1).default('http://localhost:9000'),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
+  MINIO_ROOT_USER: z.string().min(1).default('gymcore'),
+  MINIO_ROOT_PASSWORD: z.string().min(1).default('changeme_local_only'),
+  MINIO_BUCKET: z.string().min(1).default('gymcore'),
 });
 
 export type Env = z.infer<typeof envSchema>;

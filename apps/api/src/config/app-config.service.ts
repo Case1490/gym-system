@@ -68,4 +68,22 @@ export class AppConfigService {
       lockoutMinutes: this.configService.get('AUTH_LOCKOUT_MINUTES', { infer: true }),
     };
   }
+
+  get storage(): {
+    endpoint: string;
+    region: string;
+    forcePathStyle: boolean;
+    accessKeyId: string;
+    secretAccessKey: string;
+    bucket: string;
+  } {
+    return {
+      endpoint: this.configService.get('S3_ENDPOINT', { infer: true }),
+      region: this.configService.get('S3_REGION', { infer: true }),
+      forcePathStyle: this.configService.get('S3_FORCE_PATH_STYLE', { infer: true }),
+      accessKeyId: this.configService.get('MINIO_ROOT_USER', { infer: true }),
+      secretAccessKey: this.configService.get('MINIO_ROOT_PASSWORD', { infer: true }),
+      bucket: this.configService.get('MINIO_BUCKET', { infer: true }),
+    };
+  }
 }
