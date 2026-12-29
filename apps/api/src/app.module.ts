@@ -10,11 +10,13 @@ import { AppService } from './app.service';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppConfigModule } from './config/app-config.module';
 import { AppConfigService } from './config/app-config.service';
+import { PrismaModule } from './infra/prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
     AppConfigModule,
+    PrismaModule,
     AuthModule,
     LoggerModule.forRootAsync({
       imports: [AppConfigModule],
