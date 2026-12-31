@@ -75,6 +75,12 @@ export class AppConfigService {
     };
   }
 
+  get attendance(): { checkinDebounceMinutes: number } {
+    return {
+      checkinDebounceMinutes: this.configService.get('CHECKIN_DEBOUNCE_MINUTES', { infer: true }),
+    };
+  }
+
   get storage(): {
     endpoint: string;
     region: string;
