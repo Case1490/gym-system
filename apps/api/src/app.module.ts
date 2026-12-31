@@ -14,6 +14,7 @@ import { PrismaModule } from './infra/prisma/prisma.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MembersModule } from './modules/members/members.module';
+import { MembershipsModule } from './modules/memberships/memberships.module';
 import { PlansModule } from './modules/plans/plans.module';
 
 @Module({
@@ -24,6 +25,7 @@ import { PlansModule } from './modules/plans/plans.module';
     MembersModule,
     AttendanceModule,
     PlansModule,
+    MembershipsModule,
     LoggerModule.forRootAsync({
       imports: [AppConfigModule],
       inject: [AppConfigService],

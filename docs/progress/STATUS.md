@@ -8,8 +8,8 @@
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
 **Última actualización:** 2026-12-31
-**Fase actual:** FASE 1 cerrada (Núcleo del backend); FASE 3 en curso (`T-3.1`, `T-3.2`, `T-3.4` cerradas); FASE 4 iniciada (`T-4.1` cerrada)
-**Tarea actual:** `T-4.2` — Motor de membresías (BACKEND) o `T-3.5`/`T-3.3`/`T-2.1` (FRONTEND)
+**Fase actual:** FASE 1 cerrada (Núcleo del backend); FASE 3 en curso (`T-3.1`, `T-3.2`, `T-3.4` cerradas); FASE 4 en curso (`T-4.1`, `T-4.2` cerradas)
+**Tarea actual:** `T-4.3` — Pagos y comprobantes (BACKEND) o `T-3.5`/`T-3.3`/`T-2.1` (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
@@ -20,58 +20,58 @@
 aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
 No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND continua con `T-4.2` (Motor de membresías) o FRONTEND ejecuta
+Siguiente paso: BACKEND continua con `T-4.3` (Pagos y comprobantes) o FRONTEND ejecuta
 `T-2.1`/`T-3.3`/`T-3.5` (ver `ROADMAP.md`).
 
 ---
 
 ## 2. Tablero de tareas
 
-| ID    | Tarea                              | Rol              | Estado           | PR / Commit                                                                  |
-| ----- | ---------------------------------- | ---------------- | ---------------- | ---------------------------------------------------------------------------- |
-| T-0.1 | Esqueleto del monorepo             | DEVOPS           | DONE             | `chore: bootstrap monorepo`                                                  |
-| T-0.2 | Config compartida TS/ESLint        | DEVOPS           | DONE             | `chore(config): add shared tsconfig and eslint flat config`                  |
-| T-0.3 | Docker Compose de desarrollo       | DEVOPS           | DONE             | `chore(docker): swap minio image and split console after Docker Hub removal` |
-| T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS           | TODO (bloqueada) | —                                                                            |
-| T-0.5 | Hooks de Git y CI                  | DEVOPS           | DONE             | `chore(git): add husky hooks, commitlint and ci workflow`                    |
-| T-1.1 | Bootstrap NestJS                   | BACKEND          | DONE             | `feat(api): bootstrap nestjs with config, swagger and health endpoint`       |
-| T-1.2 | Prisma base + migración inicial    | BACKEND          | DONE             | `feat(api): add prisma schema and initial migration`                         |
-| T-1.3 | Errores, paginación, auditoría     | BACKEND          | DONE             | `feat(api): add common error handling, pagination and audit interceptor`     |
-| T-1.4 | Auth + refresh rotativo            | BACKEND          | DONE             | `feat(api): add auth module with rotating refresh tokens`                    |
-| T-1.5 | RBAC con CASL                      | BACKEND          | DONE             | `feat(api): add RBAC with CASL abilities`                                    |
-| T-1.6 | Seed demo                          | BACKEND          | DONE             | `feat(api): add demo seed data`                                              |
-| T-2.1 | Bootstrap Next.js + design system  | FRONTEND         | TODO             | —                                                                            |
-| T-2.2 | Capa de datos y cliente HTTP       | FRONTEND         | TODO             | —                                                                            |
-| T-2.3 | Login y guardas de sesión          | FRONTEND         | TODO             | —                                                                            |
-| T-2.4 | Shell del panel + componentes      | FRONTEND         | TODO             | —                                                                            |
-| T-3.1 | Socios (API)                       | BACKEND          | DONE             | `feat(api): add members module with CRUD, QR and MinIO photo upload`         |
-| T-3.2 | Estados de socio                   | BACKEND          | DONE             | `feat(api): add membership status derivation engine`                         |
-| T-3.3 | UI de socios                       | FRONTEND         | TODO             | —                                                                            |
-| T-3.4 | Check-in (API)                     | BACKEND          | DONE             | `feat(api): add checkin and attendance module`                               |
-| T-3.5 | UI de check-in                     | FRONTEND         | TODO             | —                                                                            |
-| T-4.1 | Planes y precios                   | BACKEND          | DONE             | `feat(api): add plans module with CRUD and price history via audit log`      |
-| T-4.2 | Motor de membresías                | BACKEND          | TODO             | —                                                                            |
-| T-4.3 | Pagos y comprobantes               | BACKEND          | TODO             | —                                                                            |
-| T-4.4 | Recibo PDF                         | BACKEND          | TODO             | —                                                                            |
-| T-4.5 | Alertas de vencimiento (jobs)      | BACKEND          | TODO             | —                                                                            |
-| T-4.6 | UI planes/membresías/pagos         | FRONTEND         | TODO             | —                                                                            |
-| T-5.1 | Staff y entrenadores               | BACKEND          | TODO             | —                                                                            |
-| T-5.2 | Clases y reservas                  | BACKEND          | TODO             | —                                                                            |
-| T-5.3 | Rutinas y progreso                 | BACKEND          | TODO             | —                                                                            |
-| T-5.4 | UI clases y calendario             | FRONTEND         | TODO             | —                                                                            |
-| T-5.5 | UI staff y rutinas                 | FRONTEND         | TODO             | —                                                                            |
-| T-6.1 | Inventario                         | BACKEND          | TODO             | —                                                                            |
-| T-6.2 | Venta rápida                       | BACKEND          | TODO             | —                                                                            |
-| T-6.3 | UI inventario y POS                | FRONTEND         | TODO             | —                                                                            |
-| T-7.1 | Métricas agregadas                 | BACKEND          | TODO             | —                                                                            |
-| T-7.2 | Exportaciones CSV/XLSX/PDF         | BACKEND          | TODO             | —                                                                            |
-| T-7.3 | Dashboard                          | FRONTEND         | TODO             | —                                                                            |
-| T-7.4 | Centro de reportes                 | FRONTEND         | TODO             | —                                                                            |
-| T-8.1 | Auditoría y bitácora               | BACKEND+FRONTEND | TODO             | —                                                                            |
-| T-8.2 | Suite E2E                          | QA               | TODO             | —                                                                            |
-| T-8.3 | Seguridad y rendimiento            | QA               | TODO             | —                                                                            |
-| T-8.4 | Respaldos y restauración           | DEVOPS           | TODO             | —                                                                            |
-| T-8.5 | Documentación y despliegue         | DOCS+DEVOPS      | TODO             | —                                                                            |
+| ID    | Tarea                              | Rol              | Estado           | PR / Commit                                                                    |
+| ----- | ---------------------------------- | ---------------- | ---------------- | ------------------------------------------------------------------------------ |
+| T-0.1 | Esqueleto del monorepo             | DEVOPS           | DONE             | `chore: bootstrap monorepo`                                                    |
+| T-0.2 | Config compartida TS/ESLint        | DEVOPS           | DONE             | `chore(config): add shared tsconfig and eslint flat config`                    |
+| T-0.3 | Docker Compose de desarrollo       | DEVOPS           | DONE             | `chore(docker): swap minio image and split console after Docker Hub removal`   |
+| T-0.4 | Dockerfiles + Caddy + compose prod | DEVOPS           | TODO (bloqueada) | —                                                                              |
+| T-0.5 | Hooks de Git y CI                  | DEVOPS           | DONE             | `chore(git): add husky hooks, commitlint and ci workflow`                      |
+| T-1.1 | Bootstrap NestJS                   | BACKEND          | DONE             | `feat(api): bootstrap nestjs with config, swagger and health endpoint`         |
+| T-1.2 | Prisma base + migración inicial    | BACKEND          | DONE             | `feat(api): add prisma schema and initial migration`                           |
+| T-1.3 | Errores, paginación, auditoría     | BACKEND          | DONE             | `feat(api): add common error handling, pagination and audit interceptor`       |
+| T-1.4 | Auth + refresh rotativo            | BACKEND          | DONE             | `feat(api): add auth module with rotating refresh tokens`                      |
+| T-1.5 | RBAC con CASL                      | BACKEND          | DONE             | `feat(api): add RBAC with CASL abilities`                                      |
+| T-1.6 | Seed demo                          | BACKEND          | DONE             | `feat(api): add demo seed data`                                                |
+| T-2.1 | Bootstrap Next.js + design system  | FRONTEND         | TODO             | —                                                                              |
+| T-2.2 | Capa de datos y cliente HTTP       | FRONTEND         | TODO             | —                                                                              |
+| T-2.3 | Login y guardas de sesión          | FRONTEND         | TODO             | —                                                                              |
+| T-2.4 | Shell del panel + componentes      | FRONTEND         | TODO             | —                                                                              |
+| T-3.1 | Socios (API)                       | BACKEND          | DONE             | `feat(api): add members module with CRUD, QR and MinIO photo upload`           |
+| T-3.2 | Estados de socio                   | BACKEND          | DONE             | `feat(api): add membership status derivation engine`                           |
+| T-3.3 | UI de socios                       | FRONTEND         | TODO             | —                                                                              |
+| T-3.4 | Check-in (API)                     | BACKEND          | DONE             | `feat(api): add checkin and attendance module`                                 |
+| T-3.5 | UI de check-in                     | FRONTEND         | TODO             | —                                                                              |
+| T-4.1 | Planes y precios                   | BACKEND          | DONE             | `feat(api): add plans module with CRUD and price history via audit log`        |
+| T-4.2 | Motor de membresías                | BACKEND          | DONE             | `feat(api): add membership engine with sale, renewal, freeze and cancellation` |
+| T-4.3 | Pagos y comprobantes               | BACKEND          | TODO             | —                                                                              |
+| T-4.4 | Recibo PDF                         | BACKEND          | TODO             | —                                                                              |
+| T-4.5 | Alertas de vencimiento (jobs)      | BACKEND          | TODO             | —                                                                              |
+| T-4.6 | UI planes/membresías/pagos         | FRONTEND         | TODO             | —                                                                              |
+| T-5.1 | Staff y entrenadores               | BACKEND          | TODO             | —                                                                              |
+| T-5.2 | Clases y reservas                  | BACKEND          | TODO             | —                                                                              |
+| T-5.3 | Rutinas y progreso                 | BACKEND          | TODO             | —                                                                              |
+| T-5.4 | UI clases y calendario             | FRONTEND         | TODO             | —                                                                              |
+| T-5.5 | UI staff y rutinas                 | FRONTEND         | TODO             | —                                                                              |
+| T-6.1 | Inventario                         | BACKEND          | TODO             | —                                                                              |
+| T-6.2 | Venta rápida                       | BACKEND          | TODO             | —                                                                              |
+| T-6.3 | UI inventario y POS                | FRONTEND         | TODO             | —                                                                              |
+| T-7.1 | Métricas agregadas                 | BACKEND          | TODO             | —                                                                              |
+| T-7.2 | Exportaciones CSV/XLSX/PDF         | BACKEND          | TODO             | —                                                                              |
+| T-7.3 | Dashboard                          | FRONTEND         | TODO             | —                                                                              |
+| T-7.4 | Centro de reportes                 | FRONTEND         | TODO             | —                                                                              |
+| T-8.1 | Auditoría y bitácora               | BACKEND+FRONTEND | TODO             | —                                                                              |
+| T-8.2 | Suite E2E                          | QA               | TODO             | —                                                                              |
+| T-8.3 | Seguridad y rendimiento            | QA               | TODO             | —                                                                              |
+| T-8.4 | Respaldos y restauración           | DEVOPS           | TODO             | —                                                                              |
+| T-8.5 | Documentación y despliegue         | DOCS+DEVOPS      | TODO             | —                                                                              |
 
 ---
 
@@ -102,6 +102,13 @@ Siguiente paso: BACKEND continua con `T-4.2` (Motor de membresías) o FRONTEND e
 | 2026-12-31 | El antirrebote compara contra el `Attendance` mas reciente del socio sin importar si fue `allowed:true` o `allowed:false`                                                                                                                                                                                                                                                                                                                                                                                     | El objetivo es evitar duplicar el registro fisico de un mismo evento de escaneo/tecleo, no solo los check-ins exitosos                                                                                                                                                                                                                                                                                                                                          |
 | 2026-12-31 | "Historial de precios" (ROADMAP T-4.1) se satisface con `audit_logs` (`@Audit()` en update captura `beforeData`/`afterData`, incluido `priceCents`), no con una tabla `PriceHistory` nueva; no se toco `schema.prisma` (prohibido en el alcance de la tarea)                                                                                                                                                                                                                                                  | `Membership.priceCentsSnapshot` ya resuelve "no alterar membresias vendidas" como columna independiente que `PlansModule` nunca escribe; la auditoria obligatoria (T-1.3) ya captura el antes/despues de cada cambio de precio sin inventar una tabla paralela                                                                                                                                                                                                  |
 | 2026-12-31 | Se agrego `Subject: 'Plan'` a `packages/contracts/src/rbac/permission-matrix.ts` (no existia): `ADMIN` ya lo cubre via `manage all`; `RECEPTION` recibe `{ action: 'read', subject: 'Plan' }`; `COACH`/`MEMBER` sin reglas (403)                                                                                                                                                                                                                                                                              | El catalogo de planes y su precio es decision administrativa; recepcion solo consulta el catalogo para vender (T-4.2/T-4.6), no crea/edita/borra planes                                                                                                                                                                                                                                                                                                         |
+| 2026-12-31 | `permission-matrix.ts` **no** se toco para T-4.2: `Subject: 'Membership'` ya existia con `RECEPTION manage`, que CASL resuelve como wildcard para create/read/update/delete sobre ese subject; no hizo falta la excepcion autorizada del alcance                                                                                                                                                                                                                                                              | Evita un cambio innecesario fuera del alcance declarado de T-4.2 (`packages/contracts/src/memberships/**` y `apps/api/src/modules/memberships/**` unicamente)                                                                                                                                                                                                                                                                                                   |
+| 2026-12-31 | `MembershipsRepository` consulta `Member`/`Plan` directo via Prisma (`findMemberInTx`/`findPlanInTx`) en vez de inyectar `MembersRepository`/`PlansRepository`: ninguno de los dos exporta su repositorio hoy, y exportarlos exigia tocar `members.module.ts`/`plans.module.ts`, fuera del alcance de escritura de T-4.2. Mismo precedente que `AttendanceRepository` (T-3.4) consultando `Member`/`Membership` directo                                                                                       | Permite leer socio+plan y chequear solapamiento/limite de congelamiento dentro de la misma `prisma.$transaction` que escribe, sin acoplar `MembershipsModule` a otros modulos ni tocar sus archivos                                                                                                                                                                                                                                                             |
+| 2026-12-31 | El solapamiento de venta (`409 MEMBERSHIP_OVERLAP`) solo compara contra memberships `status: 'ACTIVE'` del mismo socio (cualquier plan), con intervalo semiabierto (`aStart < bEnd && bStart < aEnd`): dos rangos que solo se tocan en un extremo no cuentan como solape                                                                                                                                                                                                                                      | Literal al criterio de aceptacion del ROADMAP ("dos `ACTIVE` solapadas"); el intervalo semiabierto es lo que permite que una renovacion encadene exactamente desde el `endDate` anterior sin disparar este mismo chequeo                                                                                                                                                                                                                                        |
+| 2026-12-31 | La renovacion (`POST /memberships/:id/renew`) no corre el chequeo de solapamiento: crea una fila `Membership` nueva para el mismo socio/plan que la vigente (`:id`), con `startDate` encadenado desde el `endDate` actual (si no vencio) o desde `now` (si ya vencio), y un `priceCentsSnapshot` nuevo tomado del precio actual del plan                                                                                                                                                                      | ROADMAP T-4.2 define renovacion como operacion propia que encadena fechas, no como caso especial de venta; evita que el propio chequeo de solapamiento bloquee la operacion disenada para ocurrir justo al borde de la membresia vigente                                                                                                                                                                                                                        |
+| 2026-12-31 | Si `Plan.durationDays` es `null` al vender o renovar, se lanza `400 PLAN_MISSING_DURATION` en vez de inventar una duracion por defecto; `Membership.endDate` no es nullable, asi que todo plan vendido necesita `durationDays` real (el seed de T-1.6 fija `durationDays: 60` incluso para `SESSION_PACK`)                                                                                                                                                                                                    | No se toco `schema.prisma`/`plans/**` (fuera del alcance); evita adivinar una regla de negocio no pedida (ej. vigencia magica para "pack de sesiones sin dias")                                                                                                                                                                                                                                                                                                 |
+| 2026-12-31 | El filtro de rango de fechas del historial paginado (`GET /memberships?filters[dateFrom]&filters[dateTo]`) acota `startDate`, no `endDate`                                                                                                                                                                                                                                                                                                                                                                    | ROADMAP no especifica que campo filtrar; se eligio `startDate` por el mismo rol que `checkedInAt` cumple en `attendance-list-filter.ts` (T-3.4)                                                                                                                                                                                                                                                                                                                 |
+| 2026-12-31 | La reactivacion (`POST /memberships/:id/reactivate`) solo es valida si la membresia esta persistida como `FROZEN` (si no, `409 MEMBERSHIP_NOT_FROZEN`); al reactivar se llama a `deriveMembershipDisplayStatus` con un `status` de entrada ficticio (`'ACTIVE'`, no persistido) solo para forzar el recalculo por fecha en vez del passthrough que la funcion aplica a `FROZEN`, y el resultado se persiste como el nuevo `status`                                                                            | Es literalmente "vuelve a status derivado por fecha" (ROADMAP T-4.2) reusando el motor de T-3.2 sin reinventarlo                                                                                                                                                                                                                                                                                                                                                |
 
 ---
 
@@ -483,3 +490,40 @@ verify` → 10/10 tareas OK. Cero acceso a base de datos en el archivo de domini
   ver ambas en §3, 2026-12-31.
 - Hallazgos: ninguno nuevo.
 - Siguiente tarea: T-4.2 (Motor de membresías) — o T-3.3/T-3.5/T-2.1 si lo toma FRONTEND
+
+### T-4.2 — Motor de membresías (API) · DONE · 2026-12-31
+
+- Archivos: `apps/api/src/modules/memberships/**` (controller/service/repository/module + `dto/**` +
+  `domain/**`: `membership.errors.ts`, `membership-dates.ts`, `membership-overlap.ts`,
+  `membership-freeze.ts`, `membership-renewal.ts`, `membership-mapper.ts`, `membership-list-filter.ts`
+  - specs + `memberships.integration.spec.ts`), `packages/contracts/src/memberships/**` (schemas Zod:
+    sell/freeze/response), `packages/contracts/src/index.ts` (+1 export), `apps/api/src/app.module.ts`
+    (+1 línea: registra `MembershipsModule`).
+- Cambios: `POST /memberships` vende (precio/duración congelados de `Plan` al momento de la venta,
+  `sessionsRemaining` = `Plan.sessionsCount`); solapamiento contra `ACTIVE` del mismo socio →
+  `409 MEMBERSHIP_OVERLAP` (intervalo semiabierto, ver §3); `POST /memberships/:id/renew` encadena
+  desde `endDate` vigente o desde hoy si ya venció (sin chequeo de solapamiento, ver §3);
+  `POST /memberships/:id/freeze` extiende `endDate` exacto y suma `freezeDaysUsed`, con
+  `409 FREEZE_LIMIT_EXCEEDED` si excede `Plan.freezeDaysAllowed`; `POST /memberships/:id/reactivate`
+  saca de `FROZEN` y recalcula con `deriveMembershipDisplayStatus` (T-3.2, reusado sin tocarlo);
+  `POST /memberships/:id/cancel` setea `cancelledAt`/`CANCELLED` sin soft-delete; `GET
+/memberships/member/:memberId/current` y `GET /memberships` (paginado, filtros
+  `memberId`/`status`/`dateFrom`/`dateTo`) devuelven `displayStatus` calculado en cada lectura. Las
+  cinco operaciones de escritura corren en `prisma.$transaction` (lee solapamiento/límite y escribe en
+  el mismo paso); `@Audit()` en las cinco. `MembershipsRepository` lee `Member`/`Plan` directo (ver §3).
+- Verificación: `pnpm --filter @gymcore/api test` → 26/26 archivos, 119/119 tests (28 nuevos: 18
+  unitarios de domain/ — overlap, extensión de congelamiento, límite de `freezeDaysAllowed`, encadenado
+  de renovación, filtros — + 10 integración `memberships.integration.spec.ts`: venta con snapshot de
+  precio; dos `ACTIVE` solapadas → 409 `MEMBERSHIP_OVERLAP`; renovar vigente no pierde días; congelar
+  10 días → `endDate` +10; exceder `freezeDaysAllowed` → 409 `FREEZE_LIMIT_EXCEEDED`; reactivación;
+  cancelación sin soft-delete; vigente por socio; COACH sin permiso → 403; listado paginado con `meta`
+  correcto) | `pnpm --filter @gymcore/contracts build` (necesario antes del typecheck del API) → OK |
+  `pnpm verify` → 10/10 tareas OK.
+- Decisiones: `permission-matrix.ts` no se tocó (`Subject: 'Membership'` ya cubría `RECEPTION manage`);
+  `MembershipsRepository` consulta `Member`/`Plan` directo en vez de los repos de `members`/`plans`
+  (ninguno exporta el suyo); solapamiento solo contra `ACTIVE` con intervalo semiabierto; renovación sin
+  chequeo de solapamiento y con `priceCentsSnapshot` nuevo; `400 PLAN_MISSING_DURATION` si
+  `Plan.durationDays` es `null`; filtro de fecha del historial acota `startDate`; reactivación fuerza el
+  recálculo por fecha del motor de T-3.2 con un `status` de entrada ficticio — todas en §3, 2026-12-31.
+- Hallazgos: ninguno nuevo.
+- Siguiente tarea: T-4.3 (Pagos y comprobantes) — o T-3.3/T-3.5/T-2.1 si lo toma FRONTEND
