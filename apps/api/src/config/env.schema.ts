@@ -24,6 +24,7 @@ export const envSchema = z.object({
   MINIO_ROOT_USER: z.string().min(1).default('gymcore'),
   MINIO_ROOT_PASSWORD: z.string().min(1).default('changeme_local_only'),
   MINIO_BUCKET: z.string().min(1).default('gymcore'),
+  EXPIRING_THRESHOLD_DAYS: z.coerce.number().int().min(0).default(7),
 });
 
 export type Env = z.infer<typeof envSchema>;

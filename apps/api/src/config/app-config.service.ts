@@ -69,6 +69,12 @@ export class AppConfigService {
     };
   }
 
+  get membership(): { expiringSoonDays: number } {
+    return {
+      expiringSoonDays: this.configService.get('EXPIRING_THRESHOLD_DAYS', { infer: true }),
+    };
+  }
+
   get storage(): {
     endpoint: string;
     region: string;
