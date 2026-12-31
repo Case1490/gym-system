@@ -8,8 +8,8 @@
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
 **Última actualización:** 2026-12-31
-**Fase actual:** FASE 1 cerrada (Núcleo del backend); FASE 3 en curso, `T-3.1`, `T-3.2` y `T-3.4` cerradas
-**Tarea actual:** `T-3.5` — UI de check-in (FRONTEND) o `T-4.1` — Planes y precios (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
+**Fase actual:** FASE 1 cerrada (Núcleo del backend); FASE 3 en curso (`T-3.1`, `T-3.2`, `T-3.4` cerradas); FASE 4 iniciada (`T-4.1` cerrada)
+**Tarea actual:** `T-4.2` — Motor de membresías (BACKEND) o `T-3.5`/`T-3.3`/`T-2.1` (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
@@ -20,7 +20,7 @@
 aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
 No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND continua con `T-4.1` (Planes y precios) o FRONTEND ejecuta
+Siguiente paso: BACKEND continua con `T-4.2` (Motor de membresías) o FRONTEND ejecuta
 `T-2.1`/`T-3.3`/`T-3.5` (ver `ROADMAP.md`).
 
 ---
@@ -49,7 +49,7 @@ Siguiente paso: BACKEND continua con `T-4.1` (Planes y precios) o FRONTEND ejecu
 | T-3.3 | UI de socios                       | FRONTEND         | TODO             | —                                                                            |
 | T-3.4 | Check-in (API)                     | BACKEND          | DONE             | `feat(api): add checkin and attendance module`                               |
 | T-3.5 | UI de check-in                     | FRONTEND         | TODO             | —                                                                            |
-| T-4.1 | Planes y precios                   | BACKEND          | TODO             | —                                                                            |
+| T-4.1 | Planes y precios                   | BACKEND          | DONE             | `feat(api): add plans module with CRUD and price history via audit log`      |
 | T-4.2 | Motor de membresías                | BACKEND          | TODO             | —                                                                            |
 | T-4.3 | Pagos y comprobantes               | BACKEND          | TODO             | —                                                                            |
 | T-4.4 | Recibo PDF                         | BACKEND          | TODO             | —                                                                            |
@@ -100,6 +100,8 @@ Siguiente paso: BACKEND continua con `T-4.1` (Planes y precios) o FRONTEND ejecu
 | 2026-12-31 | Socio no encontrado en `POST /attendance/checkin` responde `404 MEMBER_NOT_FOUND` sin crear fila en `Attendance` (no `201 allowed:false`)                                                                                                                                                                                                                                                                                                                                                                     | `Attendance.memberId` es FK obligatoria sin nullable: no hay forma de persistir un intento sin socio real; el criterio de aceptacion del ROADMAP solo exige 201/409 para los casos donde el socio existe                                                                                                                                                                                                                                                        |
 | 2026-12-31 | La ventana antirrebote de check-in reusa la env var ya reservada `CHECKIN_DEBOUNCE_MINUTES` (existia en `.env.example` sin wiring, mismo patron que `EXPIRING_THRESHOLD_DAYS` en T-3.2) en vez de crear `CHECKIN_DEDUPE_WINDOW_SECONDS`; cableada en `env.schema.ts`/`AppConfigService.attendance.checkinDebounceMinutes`, default sin cambiar (60)                                                                                                                                                           | Evita una segunda variable paralela para el mismo concepto                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-31 | El antirrebote compara contra el `Attendance` mas reciente del socio sin importar si fue `allowed:true` o `allowed:false`                                                                                                                                                                                                                                                                                                                                                                                     | El objetivo es evitar duplicar el registro fisico de un mismo evento de escaneo/tecleo, no solo los check-ins exitosos                                                                                                                                                                                                                                                                                                                                          |
+| 2026-12-31 | "Historial de precios" (ROADMAP T-4.1) se satisface con `audit_logs` (`@Audit()` en update captura `beforeData`/`afterData`, incluido `priceCents`), no con una tabla `PriceHistory` nueva; no se toco `schema.prisma` (prohibido en el alcance de la tarea)                                                                                                                                                                                                                                                  | `Membership.priceCentsSnapshot` ya resuelve "no alterar membresias vendidas" como columna independiente que `PlansModule` nunca escribe; la auditoria obligatoria (T-1.3) ya captura el antes/despues de cada cambio de precio sin inventar una tabla paralela                                                                                                                                                                                                  |
+| 2026-12-31 | Se agrego `Subject: 'Plan'` a `packages/contracts/src/rbac/permission-matrix.ts` (no existia): `ADMIN` ya lo cubre via `manage all`; `RECEPTION` recibe `{ action: 'read', subject: 'Plan' }`; `COACH`/`MEMBER` sin reglas (403)                                                                                                                                                                                                                                                                              | El catalogo de planes y su precio es decision administrativa; recepcion solo consulta el catalogo para vender (T-4.2/T-4.6), no crea/edita/borra planes                                                                                                                                                                                                                                                                                                         |
 
 ---
 
@@ -452,3 +454,32 @@ verify` → 10/10 tareas OK. Cero acceso a base de datos en el archivo de domini
   (`Member.id`); el matching de `method: 'QR'` en checkin es contra el campo `qrCode` tal cual, a
   confirmar/ajustar cuando T-3.5 defina el flujo real de escaneo (ver §4).
 - Siguiente tarea: T-4.1 (Planes y precios) — o T-3.3/T-3.5/T-2.1 si lo toma FRONTEND
+
+### T-4.1 — Planes y precios (API) · DONE · 2026-12-31
+
+- Archivos: `apps/api/src/modules/plans/**` (controller/service/repository/module + `dto/**` +
+  `domain/**`: `plan.errors.ts`, `plan-list-filter.ts`, `plan-mapper.ts` + specs +
+  `plans.integration.spec.ts`), `packages/contracts/src/plans/**` (schemas Zod: create/update/response),
+  `packages/contracts/src/index.ts` (+1 export), `packages/contracts/src/rbac/permission-matrix.ts`
+  (+ `Subject: 'Plan'`, + regla `RECEPTION` read), `apps/api/src/app.module.ts` (+1 línea: registra
+  `PlansModule`).
+- Cambios: CRUD de `Plan` (`DAY_PASS|SESSION_PACK|MONTHLY|QUARTERLY|ANNUAL`) con borrado lógico;
+  `createPlanSchema` exige `sessionsCount` para `SESSION_PACK` y `durationDays` para los demás tipos
+  (`.refine()`); listado paginado con `?q` (nombre) y filtros `type`/`isActive` vía `filters.*`
+  (mismo patrón que `attendance-list-filter.ts`); borrar un plan con membresías vigentes (`planId` +
+  `deletedAt: null`) → `409 PLAN_IN_USE` sin soft-delete, chequeo + escritura en una sola
+  `prisma.$transaction` para evitar la carrera entre el `count` y el `update`; actualizar `priceCents`
+  nunca toca `Membership` (su `priceCentsSnapshot` es una columna aparte que este módulo no escribe);
+  `@Audit()` en create/update/delete — es el mecanismo de "historial de precios" (ver decisión).
+- Verificación: `pnpm --filter @gymcore/api test` → 21/21 archivos, 91/91 tests (12 nuevos: 4 unitarios
+  `plan-list-filter.spec.ts`, 8 integración `plans.integration.spec.ts`: create MONTHLY con audit;
+  create SESSION_PACK sin `sessionsCount` → 400; update `priceCents` → 200 sin llamar
+  `prisma.membership.count`; delete plan sin uso → soft-delete + 404 posterior; delete plan en uso →
+  409 `PLAN_IN_USE` y el plan sigue vivo; COACH crea plan → 403; RECEPTION lee catálogo → 200; listado
+  paginado con `meta` correcto) | `pnpm --filter @gymcore/contracts build` (necesario antes del
+  typecheck del API) → OK | `pnpm verify` → 10/10 tareas OK.
+- Decisiones: "historial de precios" = `audit_logs` (no hay tabla `PriceHistory` nueva); RBAC de
+  `Plan` agregado a la matriz (`ADMIN` manage all, `RECEPTION` read, `COACH`/`MEMBER` sin acceso) —
+  ver ambas en §3, 2026-12-31.
+- Hallazgos: ninguno nuevo.
+- Siguiente tarea: T-4.2 (Motor de membresías) — o T-3.3/T-3.5/T-2.1 si lo toma FRONTEND
