@@ -7,9 +7,9 @@
 > `ROADMAP.md`. Este archivo solo dice **en qué estamos** y **qué sigue**. El prompt para arrancar cada fase está
 > al final del archivo `docs/progress/phase-N-*.md` correspondiente.
 
-**Última actualización:** 2026-12-28
-**Fase actual:** FASE 1 cerrada (Núcleo del backend); FASE 3 iniciada con `T-3.1` cerrada
-**Tarea actual:** `T-3.2` — Estados de socio (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
+**Última actualización:** 2026-12-31
+**Fase actual:** FASE 1 cerrada (Núcleo del backend); FASE 3 en curso, `T-3.1` y `T-3.2` cerradas
+**Tarea actual:** `T-3.4` — Check-in y asistencia (BACKEND) o `T-2.1` — Bootstrap Next.js (FRONTEND)
 **Rama actual:** `main`, remoto `origin` → `https://github.com/Case1490/gym-system.git`.
 
 ---
@@ -20,7 +20,8 @@
 aporta un build-stage real para `apps/api`, pero `T-2.1` (FRONTEND) sigue `TODO` y `apps/web` sigue stub.
 No avanzar T-0.4 hasta que T-2.1 cierre.
 
-Siguiente paso: BACKEND continua con `T-3.2` (Estados de socio) o FRONTEND ejecuta `T-2.1` (ver `ROADMAP.md`).
+Siguiente paso: BACKEND continua con `T-3.4` (Check-in, ya destrabada por `T-3.2`) o FRONTEND ejecuta
+`T-2.1`/`T-3.3` (ver `ROADMAP.md`).
 
 ---
 
@@ -44,7 +45,7 @@ Siguiente paso: BACKEND continua con `T-3.2` (Estados de socio) o FRONTEND ejecu
 | T-2.3 | Login y guardas de sesión          | FRONTEND         | TODO             | —                                                                            |
 | T-2.4 | Shell del panel + componentes      | FRONTEND         | TODO             | —                                                                            |
 | T-3.1 | Socios (API)                       | BACKEND          | DONE             | `feat(api): add members module with CRUD, QR and MinIO photo upload`         |
-| T-3.2 | Estados de socio                   | BACKEND          | TODO             | —                                                                            |
+| T-3.2 | Estados de socio                   | BACKEND          | DONE             | `feat(api): add membership status derivation engine`                         |
 | T-3.3 | UI de socios                       | FRONTEND         | TODO             | —                                                                            |
 | T-3.4 | Check-in (API)                     | BACKEND          | TODO             | —                                                                            |
 | T-3.5 | UI de check-in                     | FRONTEND         | TODO             | —                                                                            |
@@ -91,6 +92,9 @@ Siguiente paso: BACKEND continua con `T-3.2` (Estados de socio) o FRONTEND ejecu
 | 2026-12-26 | `apps/api` fija `typescript@^5.9.3` en vez del `latest` de npm (TypeScript 7.x, el port nativo)                                                                                                                                                                                                    | TS7 es una reescritura reciente; sin confirmar su soporte de `emitDecoratorMetadata`/`experimentalDecorators` (clave para la inyección de dependencias de Nest) se prefirió la rama 5.x estable y ya probada con Nest 11                                                                                                                                                                                                                                        |
 | 2026-12-26 | Secretos JWT (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`) y `DATABASE_URL`/`COOKIE_DOMAIN` son las variables obligatorias que hacen fallar el arranque si faltan (validación Zod en `env.schema.ts`)                                                                                                | Son las únicas variables de `.env.example` que se entregan en blanco a propósito; exigirlas fuerza a rellenar secretos reales antes de levantar la API, incluso antes de que T-1.4 (auth) las consuma                                                                                                                                                                                                                                                           |
 | 2026-12-28 | `env.schema.ts`/`app-config.service.ts` (fuera del alcance declarado de T-3.1) se extendieron con `S3_ENDPOINT/S3_REGION/S3_FORCE_PATH_STYLE/MINIO_ROOT_USER/MINIO_ROOT_PASSWORD/MINIO_BUCKET` (getter `AppConfigService.storage`), todas con default igual al valor ya presente en `.env.example` | T-3.1 fue el primer consumidor de MinIO/S3 en la API; el patrón obligatorio (`AppConfigService`) no existía aún para esas variables y crearlo era la única forma de no hardcodear nombres de env vars fuera de ese servicio; se usaron defaults (no secretos nuevos en blanco) para no romper `env.schema.spec.ts`                                                                                                                                              |
+| 2026-12-31 | `deriveMembershipDisplayStatus` (dominio de `members/`) solo recomputa por fecha los estados `ACTIVE\|EXPIRING\|OVERDUE` a partir de `endDate` vs `now`; `FROZEN`, `CANCELLED` e `INACTIVE` persistidos se devuelven sin cambios (passthrough)                                                     | El modelo `Membership` no tiene un campo `frozenUntil`; "congelado" es un estado manual que otra pieza (T-4.2) debe terminar, no algo que se derive de fechas. `CANCELLED` queda fuera del alcance del motor (ROADMAP T-3.2) y se preserva tal cual si aparece. Un `INACTIVE` ya persistido tampoco se "reactiva" por fecha: solo la ausencia de membresía produce `INACTIVE` nuevo                                                                             |
+| 2026-12-31 | `OVERDUE` = cualquier `endDate` ya pasado (sin un segundo umbral de gracia); `INACTIVE` = sin membresía (o ya persistido así). No se usó `OVERDUE_GRACE_DAYS` (ya reservado en `.env.example` pero sin wiring) porque el `ROADMAP.md` de T-3.2 no define un segundo umbral                         | Evita inventar una regla de negocio no pedida; se deja la variable para cuando una tarea futura (T-4.2 o un hardening) la necesite                                                                                                                                                                                                                                                                                                                              |
+| 2026-12-31 | El margen configurable de "por vencer" reusa la env var ya reservada `EXPIRING_THRESHOLD_DAYS` (existía en `.env.example` sin wiring) en vez de crear una nueva, cableada ahora en `env.schema.ts`/`AppConfigService.membership.expiringSoonDays`                                                  | Evita una segunda variable paralela para el mismo concepto; la comparación es por día calendario UTC (no por instante), para que "vence hoy"/"vence mañana" sean deterministas sin importar la hora exacta                                                                                                                                                                                                                                                      |
 | 2026-12-28 | `PoliciesGuard` y `AbilityFactory` (de `common/guards/**` y `modules/auth/ability/**`) se registran como `providers` propios de `MembersModule` en vez de exportarse desde `AuthModule`                                                                                                            | Ninguno de los dos se exporta hoy desde `AuthModule` (H-5/T-1.5 solo los dejó testeados, no "wireados" para consumo real); ambas clases son stateless (sin dependencias propias más allá de `Reflector`, global en Nest), así que registrarlas localmente es válido y no requiere tocar `modules/auth/**`. Próximos módulos que consuman RBAC (T-3.4, T-4.x, T-5.x) deberán repetir este mismo patrón o, en un refactor aparte, `AuthModule` podría exportarlas |
 
 ---
@@ -384,3 +388,23 @@ verify` → 10/10 tareas OK | `tsc build` del API limpio. No se pudo hacer un bo
   `MembersModule` en vez de exportados desde `AuthModule` (ver detalle en §3).
 - Hallazgos: H-10 (recurrencia de H-4/H-8, no bloquea; ver §4)
 - Siguiente tarea: T-3.2 (Estados de socio) — o T-2.1 si lo toma FRONTEND
+
+### T-3.2 — Estados de socio y motor de estado · DONE · 2026-12-31
+
+- Archivos: `apps/api/src/modules/members/domain/{membership-status-engine.ts,
+membership-status-engine.spec.ts}` (nuevos); `apps/api/src/config/{env.schema.ts,
+app-config.service.ts}` (+ `EXPIRING_THRESHOLD_DAYS` / getter `AppConfigService.membership`);
+  `.env.example` raíz (+1 línea de comentario sobre una variable ya reservada, sin cambiar su valor).
+- Cambios: función pura `deriveMembershipDisplayStatus(membership, now, expiringSoonDays)` sin I/O
+  que deriva `ACTIVE|EXPIRING|OVERDUE` por día calendario UTC desde `endDate`, y deja pasar
+  `FROZEN|CANCELLED|INACTIVE` persistidos sin tocarlos; sin membresía → `INACTIVE`. Reusa el tipo
+  `MemberMembershipStatusFilter` ya existente en `packages/contracts` (sin crear un enum paralelo).
+- Verificación: `pnpm --filter @gymcore/api test` → 16/16 archivos, 61/61 tests (11 nuevos: boundary
+  ACTIVE↔EXPIRING, EXPIRING↔OVERDUE a medianoche, "vence hoy"/"vence mañana", "congelado que termina
+  hoy", passthrough de CANCELLED/INACTIVE, estado persistido obsoleto recalculado por fecha) | `pnpm
+verify` → 10/10 tareas OK. Cero acceso a base de datos en el archivo de dominio (sin imports de
+  Prisma/NestJS).
+- Decisiones: reglas de passthrough FROZEN/CANCELLED/INACTIVE, distinción OVERDUE-vs-INACTIVE, y reuso
+  de `EXPIRING_THRESHOLD_DAYS` ya reservado en vez de una variable nueva (ver §3, 2026-12-31).
+- Hallazgos: ninguno nuevo.
+- Siguiente tarea: T-3.4 (Check-in y asistencia, API) — o T-3.3/T-2.1 si lo toma FRONTEND
