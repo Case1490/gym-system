@@ -19,6 +19,7 @@ export type Subject =
   | 'Measurement'
   | 'Inventory'
   | 'Sale'
+  | 'Plan'
   | 'Report'
   | 'Staff'
   | 'Audit';
@@ -38,6 +39,7 @@ export const PERMISSION_MATRIX: Record<Role, PermissionRule[]> = {
     { action: 'manage', subject: 'Attendance' },
     { action: 'manage', subject: 'Sale' },
     { action: 'read', subject: 'Class' },
+    { action: 'read', subject: 'Plan' },
     { action: 'read', subject: 'Report' },
   ],
   COACH: [
